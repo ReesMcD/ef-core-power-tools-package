@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- efcpt-cli fork: net8.0 too, for the EF Core 8 and 9 engines (see UPSTREAM.md) -->
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <RootNamespace>Microsoft.SqlServer.Dac.Extensions.Prototype</RootNamespace>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
@@ -12,7 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.5.96" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.6.60" />
   </ItemGroup>
 
 </Project>

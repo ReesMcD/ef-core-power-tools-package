@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
-using Xunit;
 using RevEng.Common;
 using RevEng.Core;
+using Xunit;
 
 namespace UnitTests.Services
 {
@@ -763,7 +763,7 @@ namespace UnitTests.Services
             {
                 Name = "PREFIX_APPLE_NAME",
                 Table = new DatabaseTable
-                { 
+                {
                     Schema = "dbo",
                     Name = "whatever",
                 },
@@ -870,18 +870,18 @@ namespace UnitTests.Services
                       Tables = new List<TableRenamer>
                       {
                           new TableRenamer
-                          { 
+                          {
                             Name = "Users",
                             Columns = new List<ColumnNamer>
-                            { 
+                            {
                                 new ColumnNamer
-                                { 
+                                {
                                     Name = "UserID",
                                     NewName = "UserID",
                                 },
                             },
                           },
-                      },                       
+                      },
                   },
               };
 

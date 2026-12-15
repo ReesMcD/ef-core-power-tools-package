@@ -10,6 +10,7 @@ export type UseNullableReferenceTypes = boolean;
 export type PluralizeOrSingularizeGeneratedNamesEntityClassNamesSingularAndDbSetNamesPlural = boolean;
 export type UseEF6PluralizerInsteadOfHumanizer = boolean;
 export type PreserveAManyToManyEntityInsteadOfSkippingIt = boolean;
+export type UseSize8000ForVARCHARAnd4000ForNVARCHARInputOnlyStoredProcedureParameters = boolean;
 export type CustomizeCodeUsingT4Templates = boolean;
 export type CustomizeCodeUsingT4TemplatesIncludingEntityTypeConfigurationT4ThisCannotBeUsedInCombinationWithUseT4OrSplitDbcontextPreview =
   boolean;
@@ -22,6 +23,9 @@ export type UseFallbackResultSetDiscoveryByReadingTheStoredProcedureDefinitionFr
   boolean;
 export type GlobalPathToT4Templates = string | null;
 export type RemoveAllNavigationPropertiesFromTheGeneratedCodePreview = boolean;
+/**
+ * Include objects from referenced .dacpac files recursively. References are resolved relative to the declaring package; missing files produce warnings. Use the SQL project build output containing all referenced packages. Cross-database objects are merged into a single model.
+ */
 export type MergeDacpacFilesWhenUsingDacpacReferences = boolean;
 export type RefreshTheListsOfObjectsTablesViewsStoredProceduresFunctionsFromTheDatabaseInTheConfigFileDuringScaffolding =
   boolean;
@@ -31,6 +35,7 @@ export type UsePrefixBasedNamingOfNavigationsWithEFCore8OrLater = boolean;
 export type UseStoredProcedureStoredProcedureResultAndFunctionNamesFromTheDatabase = boolean;
 export type WhenGeneratingTheStoredProcedureAndFunctionClassesAndHelpersSetThemToInternalInsteadOfPublic =
   boolean;
+export type OnlyGenerateObjectsInTheseDatabaseSchemasIncludingAllObjectsInThem = string[];
 export type FullTableName = string;
 export type SetToTrueToExcludeThisTableFromCodeGeneration = boolean;
 export type ExclusionPatternWithSymbolUseToExcludeAllByDefault = string;
@@ -79,10 +84,12 @@ export type MapDateAndTimeToDateOnlyTimeOnlyMssql = boolean;
 export type MapHierarchyIdMssql = boolean;
 export type MapSpatialColumns = boolean;
 export type UseNodaTime = boolean;
+export type MapPgvectorVectorTypesPostgres = boolean;
 
 export interface EfcptConfig {
   $schema?: string;
   'code-generation'?: OptionsForCodeGeneration;
+  schemas?: OnlyGenerateObjectsInTheseDatabaseSchemasIncludingAllObjectsInThem;
   tables?: ListOfTablesDiscoveredInTheSourceDatabase;
   views?: View[];
   'stored-procedures'?: ListOfStoredProceduresDiscoveredInTheSourceDatabase;
@@ -104,6 +111,7 @@ export interface OptionsForCodeGeneration {
   'use-inflector': PluralizeOrSingularizeGeneratedNamesEntityClassNamesSingularAndDbSetNamesPlural;
   'use-legacy-inflector': UseEF6PluralizerInsteadOfHumanizer;
   'use-many-to-many-entity': PreserveAManyToManyEntityInsteadOfSkippingIt;
+  'use-max-size-for-string-input-parameters'?: UseSize8000ForVARCHARAnd4000ForNVARCHARInputOnlyStoredProcedureParameters;
   'use-t4': CustomizeCodeUsingT4Templates;
   'use-t4-split'?: CustomizeCodeUsingT4TemplatesIncludingEntityTypeConfigurationT4ThisCannotBeUsedInCombinationWithUseT4OrSplitDbcontextPreview;
   'remove-defaultsql-from-bool-properties': RemoveSQLDefaultFromBoolColumnsToAvoidThemBeingBool;
@@ -190,5 +198,6 @@ export interface OptionalTypeMappings {
   'use-HierarchyId'?: MapHierarchyIdMssql;
   'use-spatial'?: MapSpatialColumns;
   'use-NodaTime'?: UseNodaTime;
+  'use-pgvector'?: MapPgvectorVectorTypesPostgres;
   [k: string]: unknown;
 }

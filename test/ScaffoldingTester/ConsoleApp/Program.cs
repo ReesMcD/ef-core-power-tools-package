@@ -1,6 +1,6 @@
-﻿using ConsoleApp.Models;
-using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using ConsoleApp.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace ConsoleApp
 {

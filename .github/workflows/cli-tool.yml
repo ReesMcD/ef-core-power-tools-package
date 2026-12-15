@@ -58,22 +58,14 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
-    - name: Build CLI 8
-      run: dotnet build src/Core/efcpt.8/efcpt.8.csproj
-
-    - name: Package CLI 8
-      if: startsWith(github.ref, 'refs/heads/master')
-      run: dotnet pack src/Core/efcpt.8/efcpt.8.csproj -p:PackageVersion=8.1.${{ env.VERSION }}-nightly -p:InformationalVersion=8.1.${{ env.VERSION }}-nightly
-
-    - name: Build CLI 9
-      run: dotnet build src/Core/efcpt.9/efcpt.9.csproj
-
-    - name: Package CLI 9
-      if: startsWith(github.ref, 'refs/heads/master')
-      run: dotnet pack src/Core/efcpt.9/efcpt.9.csproj -p:PackageVersion=9.1.${{ env.VERSION }}-nightly -p:InformationalVersion=9.1.${{ env.VERSION }}-nightly
-
     - name: Build CLI 10
       run: dotnet build src/Core/efcpt.10/efcpt.10.csproj
+
+    # efcpt-cli fork: the EF Core 8 and 9 engines are kept (upstream removed them, see UPSTREAM.md)
+    - name: Build CLI 8 and 9
+      run: |
+        dotnet build src/Core/efcpt.8/efcpt.8.csproj
+        dotnet build src/Core/efcpt.9/efcpt.9.csproj
 
     - name: Smoke test CLI JSON output
       run: |

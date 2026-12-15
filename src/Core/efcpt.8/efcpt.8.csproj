@@ -1,5 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- efcpt-cli fork: upstream dropped EF Core 8 and 9 (Nov 2026). This project builds the shared code in the
+       efcpt.10 folder for EF Core 8, with its own packages. See UPSTREAM.md. -->
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
@@ -29,7 +32,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="efcpt-readme.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\efcpt.10\**\*.cs" Exclude="..\efcpt.10\bin\**;..\efcpt.10\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,10 +45,10 @@
     <Content Include="..\..\GUI\lib\T4_800_Split.zip" Link="T4_800_Split.zip">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="efcpt-readme.md">
+    <Content Include="..\efcpt.10\efcpt-readme.md" Link="efcpt-readme.md">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Include="readme.md" Pack="true" PackagePath="\" />
+    <None Include="..\efcpt.10\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

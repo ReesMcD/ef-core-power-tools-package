@@ -15,7 +15,7 @@
     <MinClientVersion>5.0</MinClientVersion>    
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\Key.snk</AssemblyOriginatorKeyFile>
     <AssemblyName>ErikEJ.EntityFrameworkCore.SqlServer.Dacpac</AssemblyName>
     <RepositoryUrl>https://github.com/ErikEJ/EFCorePowerTools</RepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -26,15 +26,21 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>  
 
+  <!-- efcpt-cli fork: upstream dropped EF Core 8 and 9 (Nov 2026). This project builds the shared code in the
+       EF Core 10 Dacpac folder for EF Core 8, with its own packages. See UPSTREAM.md. -->
+  <ItemGroup>
+    <Compile Include="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\**\*.cs" Exclude="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\bin\**;..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite" Version="8.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer.HierarchyId" Version="8.0.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.5.96" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.6.60" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="readme.md" Pack="true" PackagePath="\" />
+    <None Include="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

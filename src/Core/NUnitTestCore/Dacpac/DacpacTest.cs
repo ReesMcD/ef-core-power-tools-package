@@ -4,13 +4,15 @@ using System.IO;
 using System.Linq;
 using ErikEJ.EntityFrameworkCore.SqlServer.Scaffolding;
 using Microsoft.EntityFrameworkCore.Scaffolding;
+using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
 using Microsoft.SqlServer.Dac;
 using Microsoft.SqlServer.Dac.Model;
-using Xunit;
 using RevEng.Core.Abstractions;
+using Xunit;
 
 namespace UnitTests
 {
+    [Collection("Dacpac")]
     public class DacpacTest
     {
         private const string SqlServerSparseAnnotation = "SqlServer:Sparse";
@@ -177,6 +179,56 @@ GO
 
                 var nameColumn = view.Columns.Single(c => c.Name == "Name");
                 Assert.Equal("Column description", nameColumn.Comment);
+            }
+            finally
+            {
+                File.Delete(dacpacPath);
+            }
+        }
+
+        [Fact]
+        public void CanFilterTablesAndViewsBySchema()
+        {
+            var factory = new SqlServerDacpacDatabaseModelFactory();
+            var options = new DatabaseModelFactoryOptions(null, new List<string> { "sales" });
+            var dacpacPath = BuildDacpac(
+                "CREATE SCHEMA [sales]",
+                "CREATE TABLE [dbo].[Customer] ([Id] int NOT NULL CONSTRAINT [PK_Customer] PRIMARY KEY)",
+                "CREATE TABLE [sales].[Order] ([Id] int NOT NULL CONSTRAINT [PK_Order] PRIMARY KEY)",
+                "CREATE VIEW [dbo].[CustomerView] AS SELECT [Id] FROM [dbo].[Customer]",
+                "CREATE VIEW [sales].[OrderView] AS SELECT [Id] FROM [sales].[Order]");
+
+            try
+            {
+                var dbModel = factory.Create(dacpacPath, options);
+
+                Assert.All(dbModel.Tables, t => Assert.Equal("sales", t.Schema));
+                Assert.Single(dbModel.Tables, t => t is not DatabaseView && t.Name == "Order");
+                Assert.Single(dbModel.Tables, t => t is DatabaseView && t.Name == "OrderView");
+            }
+            finally
+            {
+                File.Delete(dacpacPath);
+            }
+        }
+
+        [Fact]
+        public void IncludesAllSchemasWhenNoSchemaFilter()
+        {
+            var factory = new SqlServerDacpacDatabaseModelFactory();
+            var options = new DatabaseModelFactoryOptions(null, new List<string>());
+            var dacpacPath = BuildDacpac(
+                "CREATE SCHEMA [sales]",
+                "CREATE TABLE [dbo].[Customer] ([Id] int NOT NULL CONSTRAINT [PK_Customer] PRIMARY KEY)",
+                "CREATE TABLE [sales].[Order] ([Id] int NOT NULL CONSTRAINT [PK_Order] PRIMARY KEY)",
+                "CREATE VIEW [dbo].[CustomerView] AS SELECT [Id] FROM [dbo].[Customer]",
+                "CREATE VIEW [sales].[OrderView] AS SELECT [Id] FROM [sales].[Order]");
+
+            try
+            {
+                var dbModel = factory.Create(dacpacPath, options);
+
+                Assert.Equal(4, dbModel.Tables.Count);
             }
             finally
             {
@@ -547,7 +599,7 @@ GO
         public void Issue2263SprocWithCte()
         {
             var factory = new SqlServerDacpacStoredProcedureModelFactory(
-                new SqlServerDacpacDatabaseModelFactoryOptions{ MergeDacpacs = false });
+                new SqlServerDacpacDatabaseModelFactoryOptions { MergeDacpacs = false });
             var options = new ModuleModelFactoryOptions { FullModel = true, Modules = new List<string>() };
 
             // Act
@@ -618,7 +670,7 @@ GO
         public void Issue2322TvpSprocParameters()
         {
             var factory = new SqlServerDacpacStoredProcedureModelFactory(
-                new SqlServerDacpacDatabaseModelFactoryOptions{ MergeDacpacs = false });
+                new SqlServerDacpacDatabaseModelFactoryOptions { MergeDacpacs = false });
             var options = new ModuleModelFactoryOptions { FullModel = true, Modules = new List<string>() };
 
             // Act
@@ -632,7 +684,7 @@ GO
             Assert.Equal("structured", dbModel.Routines[0].Parameters[0].StoreType);
             Assert.NotNull(dbModel.Routines[0].Parameters[0].TvpColumns);
             Assert.True(dbModel.Routines[0].Parameters[0].TvpColumns.Count > 0);
-            
+
             // Debug - print TVP columns
             System.Console.WriteLine($"TVP Columns count: {dbModel.Routines[0].Parameters[0].TvpColumns.Count}");
             foreach (var col in dbModel.Routines[0].Parameters[0].TvpColumns)

@@ -3,11 +3,11 @@ name: VSIX
 on:
   workflow_dispatch:
   push:
-    paths-ignore:
-      - '**/*'
-      - '!.github/workflows/vsix.yml'
-      - '!src/GUI/**/*'
-      - '!src/Core/**/*'
+    paths:
+      - '.github/workflows/vsix.yml'
+      - '.editorconfig'
+      - 'src/**/*'
+      - 'test/ScaffoldingTester/**/*'
     branches:
       - 'master'
   pull_request:
@@ -36,6 +36,31 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
+    - name: Setup MSBuild.exe
+      uses: microsoft/setup-msbuild@v3
+
+    # Verify checked-in source before Update Version modifies it.
+    - name: Verify formatting
+      shell: pwsh
+      env:
+        DOTNET_CLI_UI_LANGUAGE: en-US
+      run: |
+        $solutions = @('src/EFCorePowerTools.slnx', 'test/ScaffoldingTester/ScaffoldingTester.slnx')
+        foreach ($solution in $solutions) {
+          Write-Host "Restoring: $solution"
+          msbuild $solution /t:Restore /p:Configuration=Debug /v:minimal /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Write-Host "Verifying formatting: $solution"
+          $formatOutput = dotnet format $solution --verify-no-changes --no-restore --verbosity diagnostic 2>&1
+          $formatExitCode = $LASTEXITCODE
+          $formatOutput | Write-Output
+          if ($formatExitCode -ne 0) { exit $formatExitCode }
+          if ($formatOutput -match 'Required references did not load for ') {
+            throw "Formatting verification is incomplete for $solution because project references could not be loaded."
+          }
+        }
+
     - name: Update Version
       run: |
         ((Get-Content -Path GUI/EFCorePowerTools/Properties/AssemblyInfo.cs -Raw) -Replace "2.6.0.1", "${{ env.VERSION }}") | Set-Content -Path GUI/EFCorePowerTools/Properties/AssemblyInfo.cs
@@ -44,44 +69,19 @@ jobs:
       working-directory: src
       shell: pwsh
 
-    - name: Restore
-      run: dotnet restore EFCorePowerTools.slnx
-      working-directory: src
-
-    - name: Build reveng tools
+    - name: Build reveng tool
       shell: cmd
       run: |
-        cd ${{ github.workspace}}\src\Core\efreveng80
-        call ${{ github.workspace}}\src\Core\efreveng80\BuildCmdlineTool.cmd
-        cd ${{ github.workspace}}\src\Core\efreveng90
-        call ${{ github.workspace}}\src\Core\efreveng90\BuildCmdlineTool.cmd
         cd ${{ github.workspace}}\src\Core\efreveng100
         call ${{ github.workspace}}\src\Core\efreveng100\BuildCmdlineTool.cmd
         cd ${{ github.workspace}}
-
-    - name: Extract and verify efreveng80.exe.zip file count
-      shell: cmd
-      run: |
-        7z x src/GUI/lib/efreveng80.exe.zip -oefreveng80 -y
-        dir /a:-d /s /b "efreveng80" | find /c ":\" > filecount.txt
-        findstr "173" filecount.txt
-
-    - name: Extract and verify efreveng90.exe.zip file count
-      shell: cmd
-      run: |
-          7z x src/GUI/lib/efreveng90.exe.zip -oefreveng90 -y
-          dir /a:-d /s /b "efreveng90" | find /c ":\" > filecount.txt
-          findstr "172" filecount.txt
 
     - name: Extract and verify efreveng100.exe.zip file count
       shell: cmd
       run: |
           7z x src/GUI/lib/efreveng100.exe.zip -oefreveng100 -y
           dir /a:-d /s /b "efreveng100" | find /c ":\" > filecount.txt
-          findstr "151" filecount.txt
-
-    - name: Setup MSBuild.exe
-      uses: microsoft/setup-msbuild@v3
+          findstr "155" filecount.txt
 
     - name: Build
       run: msbuild EFCorePowerTools.slnx /property:Configuration=Release /p:DeployExtension=false /p:ZipPackageCompressionLevel=normal /v:m
@@ -96,7 +96,7 @@ jobs:
         dir /a:-d /s /b "vsix" | find /c ":\" > filecount.txt
         type filecount.txt
         set /p FILECOUNT=<filecount.txt
-        findstr "115" filecount.txt || (echo ::error::The extension package has %FILECOUNT% files, the check expects 115 & exit /b 1)
+        findstr "106" filecount.txt || (echo ::error::The extension package has %FILECOUNT% files, the check expects 106 & exit /b 1)
 
     - name: Move build output
       if: github.ref == 'refs/heads/master' && github.repository_owner == 'erikej' && (github.event_name == 'push' ||  github.event_name == 'workflow_dispatch')

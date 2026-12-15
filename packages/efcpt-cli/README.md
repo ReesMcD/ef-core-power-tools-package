@@ -598,13 +598,4 @@ Requires Node 22 or newer.
 
 ### Keeping up with upstream EF Core Power Tools
 
-The code generator comes from [ErikEJ/EFCorePowerTools](https://github.com/ErikEJ/EFCorePowerTools). This fork last merged its `master` on 14 Oct 2026 (`f190200`) and doesn't update itself. Our changes to upstream's code are small: the JSON and `--list-objects` interface in `src/Core/efcpt.8`, extension data in `CliConfig`, and a one-line fix in `ProcedureScaffolder.cs`. Everything else is new files. To bring in upstream changes:
-
-```bash
-git remote add upstream https://github.com/ErikEJ/EFCorePowerTools   # once
-git fetch upstream master
-git checkout -b sync-upstream origin/master
-git merge upstream/master        # resolve conflicts, then push and open a PR
-```
-
-Merge through a PR, not GitHub's "Sync fork" button, so CI runs. That includes the test that compares an efpt config's output with the Visual Studio extension's generator. After it merges, a release is published and everyone runs `efcpt --update`.
+The code generator comes from [ErikEJ/EFCorePowerTools](https://github.com/ErikEJ/EFCorePowerTools). [UPSTREAM.md](../../UPSTREAM.md) records the last upstream commit we synced, how to sync, and what this fork keeps that upstream removed (EF Core 8 and 9). The **Upstream check** workflow runs every Monday and fails when upstream has new engine changes to bring in.

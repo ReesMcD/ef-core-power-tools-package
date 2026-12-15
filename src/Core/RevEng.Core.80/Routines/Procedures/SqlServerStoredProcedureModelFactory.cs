@@ -58,6 +58,7 @@ ORDER BY ROUTINE_NAME;";
                     return GetResultSetsWithMetadataOrDefinitionFallback(
                         () => GetAllResultSets(connection, module, !multipleResults),
                         () => GetResultSetsFromDefinition(connection, module, !multipleResults),
+                        () => ReturnsNoRows(connection, module),
                         fallbackException => fallbackException is SqlException sqlException && ShouldTryDefinitionFallback(sqlException),
                         ex);
                 }
@@ -71,6 +72,7 @@ ORDER BY ROUTINE_NAME;";
             return GetResultSetsWithMetadataOrDefinitionFallback(
                 () => GetAllResultSets(connection, module, !multipleResults),
                 () => GetResultSetsFromDefinition(connection, module, !multipleResults),
+                () => ReturnsNoRows(connection, module),
                 ex => ex is SqlException sqlException && ShouldTryDefinitionFallback(sqlException));
         }
 
@@ -91,6 +93,7 @@ ORDER BY ROUTINE_NAME;";
         private static List<List<ModuleResultElement>> GetResultSetsWithMetadataOrDefinitionFallback(
             Func<List<List<ModuleResultElement>>> getMetadataResultSets,
             Func<List<List<ModuleResultElement>>> getDefinitionResultSets,
+            Func<bool> returnsNoRows,
             Func<Exception, bool> shouldTryDefinitionFallback,
             Exception originalException = null)
         {
@@ -104,6 +107,13 @@ ORDER BY ROUTINE_NAME;";
                 if (resultFromDefinition.Count > 0)
                 {
                     return resultFromDefinition;
+                }
+
+                // Nothing in the procedure, or in the procedures it calls, returns rows: it has no result set,
+                // like a procedure SQL Server can describe. (efcpt-cli fork addition.)
+                if (returnsNoRows())
+                {
+                    return new List<List<ModuleResultElement>> { new List<ModuleResultElement>() };
                 }
 
                 throw originalException ?? ex;
@@ -333,7 +343,20 @@ ORDER BY ROUTINE_NAME;";
         /// <summary>
         /// Retrieves the T-SQL module definition for the target stored procedure from system catalog views.
         /// </summary>
+        /// <summary>
+        /// Whether the procedure's definition, and those of the procedures it calls, clearly return no rows.
+        /// </summary>
+        private static bool ReturnsNoRows(SqlConnection connection, Routine module)
+        {
+            return SqlServerStoredProcedureResultSetFactory.ReturnsNoRows(
+                GetRoutineDefinition(connection, module.Schema, module.Name),
+                (schema, name) => GetRoutineDefinition(connection, schema, name));
+        }
+
         private static string GetRoutineDefinition(SqlConnection connection, Routine module)
+            => GetRoutineDefinition(connection, module.Schema, module.Name);
+
+        private static string GetRoutineDefinition(SqlConnection connection, string schema, string name)
         {
             using var command = connection.CreateCommand();
             command.CommandText = @"
@@ -344,8 +367,8 @@ INNER JOIN sys.schemas s ON o.schema_id = s.schema_id
 WHERE s.name = @schemaName
 AND o.name = @routineName;";
 
-            command.Parameters.AddWithValue("@schemaName", module.Schema);
-            command.Parameters.AddWithValue("@routineName", module.Name);
+            command.Parameters.AddWithValue("@schemaName", schema);
+            command.Parameters.AddWithValue("@routineName", name);
 
             return command.ExecuteScalar() as string;
         }

@@ -105,15 +105,15 @@ test('group checkbox, filter, column exclusion and wildcard rules', async ({ pag
   await tablesGroup.uncheck();
   await expect(page.getByText('1 of 3 selected')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Orders', exact: true }).check();
-  expect(
-    await tablesGroup.evaluate((el) => (el as unknown as { indeterminate: boolean }).indeterminate),
-  ).toBe(true);
+  await expect(tablesGroup).toHaveAttribute('aria-checked', 'mixed');
 
-  // Exclude a column of Orders; primary keys can't be excluded
-  await page.getByRole('button', { name: 'Show columns' }).nth(1).click();
+  // Open Orders in the inspector and exclude a column; primary keys can't be excluded
+  await page.getByRole('button', { name: 'Orders', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /^Id INTEGER/ })).toBeDisabled();
   await page.getByRole('checkbox', { name: /^Notes TEXT/ }).uncheck();
-  await expect(page.getByText('(1 columns excluded)')).toBeVisible();
+  await expect(page.getByText('3 columns · 1 excluded')).toBeVisible();
+  await expect(page.getByTitle('1 column excluded')).toBeVisible();
 
   // Filter
   await page.getByLabel('Filter objects').fill('big');
@@ -121,9 +121,11 @@ test('group checkbox, filter, column exclusion and wildcard rules', async ({ pag
   await expect(page.getByRole('checkbox', { name: 'BigOrders', exact: true })).toBeVisible();
   await page.getByLabel('Filter objects').fill('');
 
-  // Wildcard rule on views
-  await page.getByLabel('New exclusion rule').nth(1).fill('Big*');
-  await page.getByRole('button', { name: 'Add rule' }).nth(1).click();
+  // Wildcard rule on views, from the Views overview
+  await page.getByRole('button', { name: 'Views', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Views' })).toBeVisible();
+  await page.getByLabel('New exclusion rule').fill('Big*');
+  await page.getByRole('button', { name: 'Add rule' }).click();
   await expect(page.getByRole('checkbox', { name: 'BigOrders', exact: true })).not.toBeChecked();
 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -148,10 +150,10 @@ test('settings form writes only changed options, and generation shows the result
   await annotations.check();
   await expect(page.getByLabel(/Use nullable reference types/)).toBeChecked(); // engine default
   await expect(page.getByLabel('Global path to T4 templates')).toBeDisabled();
-  await page.getByLabel('Name of DbContext class').fill('StoreContext');
+  await page.getByRole('textbox', { name: 'Name of DbContext class' }).fill('StoreContext');
 
   await page.getByRole('button', { name: 'Save & Generate' }).click();
-  await expect(page.getByRole('heading', { name: 'Generated 1 files' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Generated 1 file' })).toBeVisible();
 
   const saved = await ui.config();
   expect(saved['code-generation']).toEqual({ 'refresh-object-lists': true, 'use-data-annotations': true });
@@ -167,7 +169,7 @@ test('asks for a connection when none is configured, without saving it', async (
   await page
     .getByLabel('Connection string, or path to a .dacpac')
     .fill('Data Source=typed.db;Password=hunter2');
-  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
 
   await expect(page.getByRole('checkbox', { name: 'Customers', exact: true })).toBeVisible();
   await expect(page.getByText('entered in the UI')).toBeVisible();
@@ -208,7 +210,7 @@ test('edits a Visual Studio extension config in place', async ({ page }) => {
   await expect(page.getByLabel('Config file')).toHaveValue('efpt.config.json');
   await expect(page.getByRole('heading', { name: 'Database connection' })).toBeVisible();
   await page.getByLabel('Connection string, or path to a .dacpac').fill('Data Source=shop.db');
-  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
 
   // As in Visual Studio, only the listed objects are generated. Exclusion rules aren't offered.
   await expect(page.getByRole('checkbox', { name: 'Customers', exact: true })).toBeChecked();

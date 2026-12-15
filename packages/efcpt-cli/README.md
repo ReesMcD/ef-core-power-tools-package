@@ -540,6 +540,8 @@ In practice that's 4 and 6: each copy of efcpt-cli knows which engine build it w
 
 The engine needs the .NET 8 runtime (EF Core 8 and 9) or the .NET 10 runtime (EF Core 10), or newer.
 
+**SQL Server `json` columns:** EF Core 8 and 9 have no mapping for SQL Server's `json` type (SQL Server 2025, Azure SQL), so upstream skips those columns with _Could not find type mapping ... with data type 'json'_. This fork's EF Core 8 and 9 engines generate them as `string` properties instead, with a comment saying the column is json. SQL Server converts to and from json and still rejects invalid JSON. EF Core 10 maps `json` itself (`HasColumnType("json")`), so nothing changes there. The Visual Studio extension on EF Core 8 or 9 still skips these columns, so teammates generating from Visual Studio remove the properties again.
+
 ## Options
 
 Run `efcpt --help`. Exit codes: `0` success, `1` generation failed, `2` usage or setup problem.

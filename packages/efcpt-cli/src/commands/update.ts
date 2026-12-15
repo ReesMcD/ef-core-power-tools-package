@@ -19,13 +19,33 @@ function updateCheckout(io: Output): number {
 }
 
 /**
- * The npm of the Node running efcpt-cli, so the update lands where efcpt-cli is installed even when another
- * Node version is active in this folder (asdf, nvm). On Windows npm is npm.cmd and runs through the shell.
+ * The npm of the Node running efcpt-cli, run by that same Node. Running npm's own script (`npm` starts with
+ * `#!/usr/bin/env node`) would let asdf or nvm switch to the Node version pinned in the current folder, and the
+ * update would land in that version's global folder instead of where efcpt-cli runs from.
  */
-function npmCommand(): { command: string; shell: boolean } {
-  if (process.platform === 'win32') return { command: 'npm', shell: true };
-  const beside = path.join(path.dirname(process.execPath), 'npm');
-  return { command: existsSync(beside) ? beside : 'npm', shell: false };
+function npmCommand(): { command: string; args: string[]; shell: boolean } {
+  const nodeDir = path.dirname(process.execPath);
+  const npmCli =
+    process.platform === 'win32'
+      ? path.join(nodeDir, 'node_modules', 'npm', 'bin', 'npm-cli.js')
+      : path.join(nodeDir, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (existsSync(npmCli)) return { command: process.execPath, args: [npmCli], shell: false };
+  // npm is npm.cmd on Windows, which only runs through the shell
+  return { command: 'npm', args: [], shell: process.platform === 'win32' };
+}
+
+/**
+ * The npm prefix this copy of efcpt-cli is installed under (<prefix>/lib/node_modules/efcpt-cli, or
+ * <prefix>\node_modules\efcpt-cli on Windows), so the update replaces this copy and not another one.
+ */
+export function installPrefix(
+  packageRoot: string,
+  platform: NodeJS.Platform = process.platform,
+): string | undefined {
+  const nodeModules = path.dirname(packageRoot);
+  if (path.basename(nodeModules) !== 'node_modules') return undefined;
+  const parent = path.dirname(nodeModules);
+  return platform !== 'win32' && path.basename(parent) === 'lib' ? path.dirname(parent) : parent;
 }
 
 export interface ReleaseUpdateOptions {
@@ -34,6 +54,8 @@ export interface ReleaseUpdateOptions {
   io: Output;
   /** Command (and leading arguments) used instead of npm (tests). */
   npm?: string[];
+  /** Where to install; defaults to where this copy is installed. */
+  prefix?: string;
 }
 
 /** Installs the latest release over this one, unless this is it. */
@@ -54,8 +76,18 @@ export async function updateFromRelease(options: ReleaseUpdateOptions): Promise<
   const url = assetUrl(env, latest, packageAsset);
   io.out(`Updating efcpt-cli from ${info.efcptRelease} to ${latest}...`);
   const [command, ...leading] = options.npm ?? [];
-  const npm = command ? { command, shell: false } : npmCommand();
-  const result = spawnSync(npm.command, [...leading, 'install', '--global', '--no-audit', '--no-fund', url], {
+  const npm = command ? { command, args: leading, shell: false } : npmCommand();
+  const prefix =
+    options.prefix ?? installPrefix(fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''));
+  const install = [
+    'install',
+    '--global',
+    ...(prefix ? ['--prefix', prefix] : []),
+    '--no-audit',
+    '--no-fund',
+    url,
+  ];
+  const result = spawnSync(npm.command, [...npm.args, ...install], {
     stdio: 'inherit',
     shell: npm.shell,
     env,
@@ -63,7 +95,7 @@ export async function updateFromRelease(options: ReleaseUpdateOptions): Promise<
   if (result.error || result.status !== 0) {
     io.err(
       `error: the update failed${result.error ? `: ${result.error.message}` : ''}. Run it yourself:\n` +
-        `  npm install --global ${url}`,
+        `  npm install --global ${prefix ? `--prefix "${prefix}" ` : ''}${url}`,
     );
     return 1;
   }

@@ -347,6 +347,26 @@ It installs the latest release over yours with npm, or says you're up to date. R
 - **Check what you're on:** `efcpt --version`. The [releases page](https://github.com/ReesMcD/ef-core-power-tools-package/releases) lists every version.
 - **Where are the engines?** In a download cache: `%LOCALAPPDATA%\efcpt-cli\Cache` on Windows, `~/.cache/efcpt-cli` in WSL. Old engines are removed when new ones replace them. Deleting the folder is safe; the engine downloads again.
 
+**Update says "Updated" but `efcpt --version` hasn't changed?** Versions before 0.2.10 could update the wrong copy with asdf or nvm. The update went to the Node version that was active, not the one your `efcpt` runs with. 0.2.10 fixes this, but you need to reach it once by hand. Each block below reads the path from your own `efcpt` function, so paste it as is:
+
+```fish
+# fish
+set node_bin (string match -r "'([^']+/bin/node)'" (functions efcpt))[2]
+set dir (string replace -r '/bin/node$' '' $node_bin)
+$node_bin $dir/lib/node_modules/npm/bin/npm-cli.js install --global --prefix $dir https://github.com/ReesMcD/ef-core-power-tools-package/releases/latest/download/efcpt-cli.tgz
+```
+
+```bash
+# zsh (in bash, use declare -f efcpt instead of functions efcpt)
+node_bin=$(functions efcpt | grep -o "'[^']*/bin/node'" | head -1 | tr -d "'")
+dir=${node_bin%/bin/node}
+"$node_bin" "$dir/lib/node_modules/npm/bin/npm-cli.js" install --global --prefix "$dir" https://github.com/ReesMcD/ef-core-power-tools-package/releases/latest/download/efcpt-cli.tgz
+```
+
+**Windows with nvm-windows:** run `nvm use` with the Node version you installed efcpt with, then `efcpt --update`.
+
+Check with `efcpt --version`, which should now show 0.2.10 or later. From then on, `efcpt --update` works by itself.
+
 ### Coming from a clone install
 
 Before releases, efcpt-cli was installed from a clone of this repository, with the engines built by hand. To switch, run step 2's install command, then:

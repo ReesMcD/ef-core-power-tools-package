@@ -102,7 +102,7 @@ namespace RevEng.Common.Cli
             };
 
         private static CliJsonObject ToJsonObject(TableModel model)
-            => new CliJsonObject
+            => new()
             {
                 DisplayName = model.DisplayName,
                 Schema = model.Schema,

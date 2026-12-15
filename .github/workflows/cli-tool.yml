@@ -61,6 +61,12 @@ jobs:
     - name: Build CLI 10
       run: dotnet build src/Core/efcpt.10/efcpt.10.csproj
 
+    # efcpt-cli fork: the EF Core 8 and 9 engines are kept (upstream removed them, see UPSTREAM.md)
+    - name: Build CLI 8 and 9
+      run: |
+        dotnet build src/Core/efcpt.8/efcpt.8.csproj
+        dotnet build src/Core/efcpt.9/efcpt.9.csproj
+
     - name: Smoke test CLI JSON output
       run: |
         tools/cli-json-smoke-test.sh src/Core/efcpt.8/bin/Debug/net8.0/efcpt.8.dll

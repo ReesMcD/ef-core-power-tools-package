@@ -857,6 +857,18 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
                     systemTypeName = dataTypeName;
                 }
 
+#if !CORE100
+                // EF Core 8 and 9 have no type mapping for SQL Server's json type (EF Core 10 has), so these columns
+                // would be skipped. Scaffold them as nvarchar(max), a string, which SQL Server converts to and from
+                // json, and say so in the property's comment. (efcpt-cli fork addition.)
+                if (storeType == "json")
+                {
+                    storeType = "nvarchar(max)";
+                    systemTypeName = "nvarchar";
+                    comment = JsonColumnComment(comment);
+                }
+#endif
+
                 var column = new DatabaseColumn
                 {
                     Table = table,
@@ -1006,6 +1018,24 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
         }
     }
 
+#if !CORE100
+    private const string JsonColumnNote =
+        "Stored as json in the database. EF Core 8 and 9 cannot map the json type, so it is a string here.";
+
+    private static string JsonColumnComment(string? comment)
+    {
+        if (string.IsNullOrWhiteSpace(comment))
+        {
+            return JsonColumnNote;
+        }
+
+        comment = comment.TrimEnd();
+        return comment.EndsWith('.') || comment.EndsWith('!') || comment.EndsWith('?')
+            ? $"{comment} {JsonColumnNote}"
+            : $"{comment}. {JsonColumnNote}";
+    }
+
+#endif
     private static string GetStoreType(string dataTypeName, int maxLength, int precision, int scale, int vectorDimensions)
     {
         switch (dataTypeName)

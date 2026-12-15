@@ -18,26 +18,21 @@ namespace RevEng.Common.Cli
 
         public const string GenerateCommand = "generate";
 
-        private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions
+        private static readonly JsonSerializerOptions SerializerOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
 
         public static CliObjectListDocument BuildObjectList(IEnumerable<TableModel> objects, DatabaseType databaseType, int efCoreVersion)
-        {
-            if (objects is null)
-            {
-                throw new ArgumentNullException(nameof(objects));
-            }
-
-            return new CliObjectListDocument
-            {
-                EfCoreVersion = efCoreVersion,
-                DatabaseType = databaseType.ToString(),
-                Objects = objects.Select(ToJsonObject).ToList(),
-            };
-        }
+            => objects is null
+                ? throw new ArgumentNullException(nameof(objects))
+                : new CliObjectListDocument
+                {
+                    EfCoreVersion = efCoreVersion,
+                    DatabaseType = databaseType.ToString(),
+                    Objects = objects.Select(ToJsonObject).ToList(),
+                };
 
         public static CliGenerateDocument BuildGenerateResult(
             ReverseEngineerResult result,
@@ -97,8 +92,7 @@ namespace RevEng.Common.Cli
         }
 
         public static string ToJsonObjectType(ObjectType objectType)
-        {
-            return objectType switch
+            => objectType switch
             {
                 ObjectType.Table => "table",
                 ObjectType.View => "view",
@@ -106,11 +100,9 @@ namespace RevEng.Common.Cli
                 ObjectType.ScalarFunction => "function",
                 _ => objectType.ToString(),
             };
-        }
 
         private static CliJsonObject ToJsonObject(TableModel model)
-        {
-            return new CliJsonObject
+            => new CliJsonObject
             {
                 DisplayName = model.DisplayName,
                 Schema = model.Schema,
@@ -124,7 +116,6 @@ namespace RevEng.Common.Cli
                     IsForeignKey = c.IsForeignKey,
                 }).ToList(),
             };
-        }
     }
 
 #pragma warning disable CA2227 // Collection properties should be read only

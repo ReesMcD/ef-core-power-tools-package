@@ -18,6 +18,8 @@ public static class T4Helper
         {
             CodeGenerationMode.EFCore8 => "800",
             CodeGenerationMode.EFCore9 => "900",
+            CodeGenerationMode.EFCore10 => "1000",
+            CodeGenerationMode.EFCore11 => "1000",
             _ => "1000",
         };
 

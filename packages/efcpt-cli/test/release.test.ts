@@ -6,7 +6,7 @@ import path from 'node:path';
 import { create } from 'tar';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Output } from '../src/commands/common.js';
-import { updateFromRelease } from '../src/commands/update.js';
+import { installPrefix, updateFromRelease } from '../src/commands/update.js';
 import { downloadEngine } from '../src/engine/download.js';
 import { cachedEnginePath, EngineNotFoundError, locateEngine } from '../src/engine/locate.js';
 import { latestReleaseTag } from '../src/release.js';
@@ -114,6 +114,20 @@ describe('installing from releases', () => {
     expect(await readdir(path.join(cacheRoot, 'engines')).catch(() => [])).toEqual([]);
   });
 
+  it('finds the npm prefix this copy is installed under', () => {
+    expect(installPrefix('/home/me/.asdf/installs/nodejs/22.1.0/lib/node_modules/efcpt-cli', 'linux')).toBe(
+      '/home/me/.asdf/installs/nodejs/22.1.0',
+    );
+    expect(
+      installPrefix(
+        path.join('C:', 'Users', 'me', 'AppData', 'Roaming', 'npm', 'node_modules', 'efcpt-cli'),
+        'win32',
+      ),
+    ).toBe(path.join('C:', 'Users', 'me', 'AppData', 'Roaming', 'npm'));
+    // A clone isn't an npm install
+    expect(installPrefix('/home/me/ef-core-power-tools-package/packages/efcpt-cli', 'linux')).toBeUndefined();
+  });
+
   it('efcpt --update installs the latest release with npm, or says it is up to date', async () => {
     const { env } = await releases('v0.2.7', {});
     const dir = await mkdtemp(path.join(tmpdir(), 'efcpt-cli-update-'));
@@ -133,9 +147,13 @@ describe('installing from releases', () => {
 
     const older = capture();
     const old = { version: '0.2.5', efcptRelease: 'v0.2.5' };
-    expect(await updateFromRelease({ info: old, env, io: older, npm }), older.stderr.join('\n')).toBe(0);
+    const prefix = path.join(dir, 'global');
+    expect(await updateFromRelease({ info: old, env, io: older, npm, prefix }), older.stderr.join('\n')).toBe(
+      0,
+    );
+    // Into the folder this copy is installed in, whichever Node is active where it runs
     expect(await readFile(args, 'utf8')).toBe(
-      `install --global --no-audit --no-fund ${env.EFCPT_CLI_RELEASES_URL}download/v0.2.7/efcpt-cli.tgz`,
+      `install --global --prefix ${prefix} --no-audit --no-fund ${env.EFCPT_CLI_RELEASES_URL}download/v0.2.7/efcpt-cli.tgz`,
     );
     expect(older.stdout.join('\n')).toContain('Updated to v0.2.7');
   });

@@ -15,7 +15,7 @@
     <MinClientVersion>5.0</MinClientVersion>    
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>Key.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\Key.snk</AssemblyOriginatorKeyFile>
     <AssemblyName>ErikEJ.EntityFrameworkCore.SqlServer.Dacpac</AssemblyName>
     <RepositoryUrl>https://github.com/ErikEJ/EFCorePowerTools</RepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -26,40 +26,21 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>  
 
+  <!-- efcpt-cli fork: upstream dropped EF Core 8 and 9 (Nov 2026). This project builds the shared code in the
+       EF Core 10 Dacpac folder for EF Core 9, with its own packages. See UPSTREAM.md. -->
   <ItemGroup>
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\CustomData.cs" Link="DacpacConsolidate\CustomData.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\DacpacConsolidator.cs" Link="DacpacConsolidate\DacpacConsolidator.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\DacpacMerger.cs" Link="DacpacConsolidate\DacpacMerger.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\DacpacXml.cs" Link="DacpacConsolidate\DacpacXml.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\HeaderParser.cs" Link="DacpacConsolidate\HeaderParser.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\DacpacConsolidate\Metadata.cs" Link="DacpacConsolidate\Metadata.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Design\SqlServerDacpacDesignTimeServices.cs" Link="Design\SqlServerDacpacDesignTimeServices.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\DacpacModelFactoryHelper.cs" Link="Scaffolding\DacpacModelFactoryHelper.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\SqlServerDacpacDatabaseModelFactory.cs" Link="Scaffolding\SqlServerDacpacDatabaseModelFactory.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\SqlServerDacpacDatabaseModelFactoryOptions.cs" Link="Scaffolding\SqlServerDacpacDatabaseModelFactoryOptions.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\SqlServerDacpacStoredProcedureModelFactory.cs" Link="Scaffolding\SqlServerDacpacStoredProcedureModelFactory.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\SqlServerStoredProcedureResultSetFactory.cs" Link="Scaffolding\SqlServerStoredProcedureResultSetFactory.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\Scaffolding\SqlServerDacpacFunctionModelFactory.cs" Link="Scaffolding\SqlServerDacpacFunctionModelFactory.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\AliasResolutionVisitor.cs" Link="SqlSharpener\AliasResolutionVisitor.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\DataType.cs" Link="SqlSharpener\DataType.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\DataTypeHelper.cs" Link="SqlSharpener\DataTypeHelper.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\Model\Column.cs" Link="SqlSharpener\Model\Column.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\Model\Procedure.cs" Link="SqlSharpener\Model\Procedure.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\Model\Select.cs" Link="SqlSharpener\Model\Select.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\Model\SelectColumn.cs" Link="SqlSharpener\Model\SelectColumn.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\Model\Table.cs" Link="SqlSharpener\Model\Table.cs" />
-    <Compile Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\SqlSharpener\SelectVisitor.cs" Link="SqlSharpener\SelectVisitor.cs" />
+    <Compile Include="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\**\*.cs" Exclude="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\bin\**;..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer.HierarchyId" Version="9.0.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.5.96" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.6.60" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
+    <None Include="..\ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GOEddie.Dacpac.References;
+using Microsoft.SqlServer.Dac.Extensions.Prototype;
+using Microsoft.SqlServer.Dac.Model;
+using RevEng.Core.Abstractions;
+using RevEng.Core.Abstractions.Metadata;
+using RevEng.Core.Abstractions.Model;
+
+namespace ErikEJ.EntityFrameworkCore.SqlServer.Scaffolding;
+
+public class SqlServerDacpacStoredProcedureModelFactory : IProcedureModelFactory
+{
+    private readonly SqlServerDacpacDatabaseModelFactoryOptions dacpacOptions;
+
+    public SqlServerDacpacStoredProcedureModelFactory(SqlServerDacpacDatabaseModelFactoryOptions options)
+    {
+        dacpacOptions = options;
+    }
+
+    public RoutineModel Create(string connectionString, ModuleModelFactoryOptions options)
+    {
+        if (string.IsNullOrEmpty(connectionString))
+        {
+            throw new ArgumentException(@"invalid path", nameof(connectionString));
+        }
+
+        if (!File.Exists(connectionString))
+        {
+            throw new ArgumentException($"Dacpac file not found: {connectionString}");
+        }
+
+        ArgumentNullException.ThrowIfNull(options);
+
+        using var dacpac = DacpacConsolidator.Open(connectionString, dacpacOptions.MergeDacpacs, dacpacOptions.ReportWarning);
+
+        return GetStoredProcedures(dacpac.Path, options);
+    }
+
+    private static RoutineModel GetStoredProcedures(string dacpacPath, ModuleModelFactoryOptions options)
+    {
+        var result = new List<RevEng.Core.Abstractions.Metadata.Procedure>();
+        var errors = new List<string>();
+
+        using var model = new TSqlTypedModel(dacpacPath);
+
+        var procedures = model.GetObjects<TSqlProcedure>(DacQueryScopes.UserDefined)
+           .ToList();
+
+        var filter = new HashSet<string>(options.Modules);
+
+        foreach (var proc in procedures)
+        {
+            var procedure = new RevEng.Core.Abstractions.Metadata.Procedure
+            {
+                Schema = proc.Name.Parts[0],
+                Name = proc.Name.Parts[1],
+            };
+
+            var key = $"[{procedure.Schema}].[{procedure.Name}]";
+
+            if (filter.Count == 0 || filter.Contains(key))
+            {
+                if (options.FullModel)
+                {
+                    procedure.HasValidResultSet = true;
+
+                    procedure.Parameters = GetStoredProcedureParameters(proc);
+
+                    if (options.MappedModules?.ContainsKey(key) ?? false)
+                    {
+                        procedure.MappedType = options.MappedModules[key];
+                    }
+
+#pragma warning disable CA1031 // Do not catch general exception types
+                    try
+                    {
+                        procedure.Results.AddRange(GetStoredProcedureResultElements(proc, !options.DiscoverMultipleResultSets));
+                    }
+                    catch (Exception ex)
+                    {
+                        procedure.HasValidResultSet = false;
+                        errors.Add($"Unable to get result set shape for {procedure.Schema}.{procedure.Name}" + Environment.NewLine + ex.ToString());
+                    }
+#pragma warning restore CA1031 // Do not catch general exception types
+                }
+
+                result.Add(procedure);
+            }
+        }
+
+        return new RoutineModel
+        {
+            Routines = result.Cast<Routine>().ToList(),
+            Errors = errors,
+        };
+    }
+
+    private static List<ModuleParameter> GetStoredProcedureParameters(TSqlProcedure proc)
+    {
+        var result = new List<ModuleParameter>();
+
+        string typeName = null;
+        string typeSchemaName = null;
+
+        foreach (var parameter in proc.Parameters)
+        {
+            var storeType = parameter.DataType.First().Name.Parts[0];
+
+            List<ModuleResultElement> tvpColumns = null;
+
+#pragma warning disable S2219 // Runtime type checking should be simplified
+            if (parameter.DataType.First() is TSqlDataTypeReference dtReference
+                && dtReference.Type != null
+                && dtReference.Type.Any()
+                && dtReference.Type.First() is not null)
+            {
+                storeType = dtReference.Type.First().Name.Parts[0];
+            }
+
+            if (parameter.DataType.First() is TSqlUserDefinedTypeReference udtReference)
+            {
+                storeType = udtReference.Name.Parts[1];
+            }
+
+            if (parameter.DataType.First() is TSqlTableTypeReference tableReference)
+            {
+                // parameter is a table type (TVP)
+                storeType = "structured";
+                typeName = tableReference.Name.Parts[1];
+                typeSchemaName = tableReference.Name.Parts[0];
+                tvpColumns = DacpacModelFactoryHelper.GetTvpColumns(tableReference);
+            }
+
+#pragma warning restore S2219 // Runtime type checking should be simplified
+
+            var newParameter = new ModuleParameter()
+            {
+                Length = parameter.IsMax ? -1 : parameter.Length,
+                Name = parameter.Name.Parts[2].Trim('@'),
+                Output = parameter.IsOutput,
+                Precision = parameter.Precision,
+                Scale = parameter.Scale,
+                StoreType = storeType,
+                Nullable = true,
+                TypeName = typeName,
+                TypeSchemaName = typeSchemaName,
+                TvpColumns = tvpColumns,
+            };
+
+            result.Add(newParameter);
+        }
+
+        // Add parameter to hold the standard return value
+        result.Add(new ModuleParameter()
+        {
+            Name = "returnValue",
+            StoreType = "int",
+            Output = true,
+            Nullable = false,
+            IsReturnValue = true,
+        });
+
+        return result;
+    }
+
+    private static List<List<ModuleResultElement>> GetStoredProcedureResultElements(TSqlProcedure proc, bool singleResult)
+    {
+        var metaProc = new SqlSharpener.Model.Procedure(proc.Element);
+        return SqlServerStoredProcedureResultSetFactory.CreateFromSelects(metaProc.Selects, singleResult);
+    }
+}

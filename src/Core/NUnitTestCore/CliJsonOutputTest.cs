@@ -193,7 +193,7 @@ namespace UnitTests
                 new TableModel("Orders", "dbo", DatabaseType.SQLServer, ObjectType.Table, null),
             };
 
-            var ok = CliConfigMapper.TryGetCliConfig(path, "Server=.;Database=Shop", DatabaseType.SQLServer, objects, CodeGenerationMode.EFCore10, out _, out _);
+            var ok = CliConfigMapper.TryGetCliConfig(path, "Server=.;Database=Shop", DatabaseType.SQLServer, objects, out _, out _);
 
             Assert.True(ok);
             using var document = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));

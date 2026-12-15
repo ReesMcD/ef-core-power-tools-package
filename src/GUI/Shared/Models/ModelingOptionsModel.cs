@@ -1,517 +1,660 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 
-namespace EFCorePowerTools.Common.Models
+namespace EFCorePowerTools.Common.Models;
+
+/// <summary>
+/// A model holding the data of EF Core modeling options.
+/// </summary>
+public class ModelingOptionsModel : INotifyPropertyChanged
 {
-    /// <summary>
-    /// A model holding the data of EF Core modeling options.
-    /// </summary>
-    public class ModelingOptionsModel : INotifyPropertyChanged
+    private bool installNuGetPackage;
+    private int selectedToBeGenerated;
+    private bool includeConnectionString;
+    private bool useHandlebars;
+    private int selectedHandlebarsLanguage;
+    private bool usePluralizer;
+    private bool useDatabaseNames;
+    private string ns;
+    private string outputPath;
+    private string outputContextPath;
+    private bool useSchemaFolders;
+    private string modelNamespace;
+    private string contextNamespace;
+    private string modelName;
+    private bool useDataAnnotations;
+    private string projectName;
+    private string dacpacPath;
+    private bool useDbContextSplitting;
+    private bool mapSpatialTypes;
+    private bool mapHierarchyId;
+    private bool mapNodaTimeTypes;
+    private bool mapPgvectorTypes;
+    private bool useEf6Pluralizer;
+    private bool useBoolPropertiesWithoutDefaultSql;
+    private bool useNullableReferences;
+    private bool useNoDefaultConstructor;
+    private bool useNoNavigations;
+    private bool useNoObjectFilter;
+    private bool useManyToManyEntity;
+    private bool useDateOnlyTimeOnly;
+    private bool useSchemaNamespaces;
+    private string t4Templatepath;
+
+    public event PropertyChangedEventHandler PropertyChanged;
+
+    public bool UseDataAnnotations
     {
-        private bool installNuGetPackage;
-        private int selectedToBeGenerated;
-        private bool includeConnectionString;
-        private bool useHandlebars;
-        private int selectedHandlebarsLanguage;
-        private bool usePluralizer;
-        private bool useDatabaseNames;
-        private string ns;
-        private string outputPath;
-        private string outputContextPath;
-        private bool useSchemaFolders;
-        private string modelNamespace;
-        private string contextNamespace;
-        private string modelName;
-        private bool useDataAnnotations;
-        private string projectName;
-        private string dacpacPath;
-        private bool useDbContextSplitting;
-        private bool mapSpatialTypes;
-        private bool mapHierarchyId;
-        private bool mapNodaTimeTypes;
-        private bool useEf6Pluralizer;
-        private bool useBoolPropertiesWithoutDefaultSql;
-        private bool useNullableReferences;
-        private bool useNoDefaultConstructor;
-        private bool useNoNavigations;
-        private bool useNoObjectFilter;
-        private bool useManyToManyEntity;
-        private bool useDateOnlyTimeOnly;
-        private bool useSchemaNamespaces;
-        private string t4Templatepath;
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        public bool UseDataAnnotations
+        get
         {
-            get => useDataAnnotations;
-            set
+            return useDataAnnotations;
+        }
+
+        set
+        {
+            if (value == useDataAnnotations)
             {
-                if (value == useDataAnnotations)
-                {
-                    return;
-                }
-
-                useDataAnnotations = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useDataAnnotations = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string ModelName
+    {
+        get
+        {
+            return modelName;
         }
 
-        public string ModelName
+        set
         {
-            get => modelName;
-            set
+            if (value == modelName)
             {
-                if (value == modelName)
-                {
-                    return;
-                }
-
-                modelName = value;
-                OnPropertyChanged();
+                return;
             }
+
+            modelName = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string OutputPath
+    {
+        get
+        {
+            return outputPath;
         }
 
-        public string OutputPath
+        set
         {
-            get => outputPath;
-            set
+            if (value == outputPath)
             {
-                if (value == outputPath)
-                {
-                    return;
-                }
-
-                outputPath = value;
-                OnPropertyChanged();
+                return;
             }
+
+            outputPath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string OutputContextPath
+    {
+        get
+        {
+            return outputContextPath;
         }
 
-        public string OutputContextPath
+        set
         {
-            get => outputContextPath;
-            set
+            if (value == outputContextPath)
             {
-                if (value == outputContextPath)
-                {
-                    return;
-                }
-
-                outputContextPath = value;
-                OnPropertyChanged();
+                return;
             }
+
+            outputContextPath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseSchemaFolders
+    {
+        get
+        {
+            return useSchemaFolders;
         }
 
-        public bool UseSchemaFolders
+        set
         {
-            get => useSchemaFolders;
-            set
+            if (value == useSchemaFolders)
             {
-                if (value == useSchemaFolders)
-                {
-                    return;
-                }
-
-                useSchemaFolders = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useSchemaFolders = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseSchemaNamespaces
+    {
+        get
+        {
+            return useSchemaNamespaces;
         }
 
-        public bool UseSchemaNamespaces
+        set
         {
-            get => useSchemaNamespaces;
-            set
+            if (value == useSchemaNamespaces)
             {
-                if (value == useSchemaNamespaces)
-                {
-                    return;
-                }
-
-                useSchemaNamespaces = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useSchemaNamespaces = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string ModelNamespace
+    {
+        get
+        {
+            return modelNamespace;
         }
 
-        public string ModelNamespace
+        set
         {
-            get => modelNamespace;
-            set
+            if (value == modelNamespace)
             {
-                if (value == modelNamespace)
-                {
-                    return;
-                }
-
-                modelNamespace = value;
-                OnPropertyChanged();
+                return;
             }
+
+            modelNamespace = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string ContextNamespace
+    {
+        get
+        {
+            return contextNamespace;
         }
 
-        public string ContextNamespace
+        set
         {
-            get => contextNamespace;
-            set
+            if (value == contextNamespace)
             {
-                if (value == contextNamespace)
-                {
-                    return;
-                }
-
-                contextNamespace = value;
-                OnPropertyChanged();
+                return;
             }
+
+            contextNamespace = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string Namespace
+    {
+        get
+        {
+            return ns;
         }
 
-        public string Namespace
+        set
         {
-            get => ns;
-            set
+            if (value == ns)
             {
-                if (value == ns)
-                {
-                    return;
-                }
-
-                ns = value;
-                OnPropertyChanged();
+                return;
             }
+
+            ns = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseDatabaseNames
+    {
+        get
+        {
+            return useDatabaseNames;
         }
 
-        public bool UseDatabaseNames
+        set
         {
-            get => useDatabaseNames;
-            set
+            if (value == useDatabaseNames)
             {
-                if (value == useDatabaseNames)
-                {
-                    return;
-                }
-
-                useDatabaseNames = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useDatabaseNames = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UsePluralizer
+    {
+        get
+        {
+            return usePluralizer;
         }
 
-        public bool UsePluralizer
+        set
         {
-            get => usePluralizer;
-            set
+            if (value == usePluralizer)
             {
-                if (value == usePluralizer)
-                {
-                    return;
-                }
-
-                usePluralizer = value;
-                OnPropertyChanged();
+                return;
             }
+
+            usePluralizer = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseDbContextSplitting
+    {
+        get
+        {
+            return useDbContextSplitting;
         }
 
-        public bool UseDbContextSplitting
+        set
         {
-            get => useDbContextSplitting;
-            set
+            if (value == useDbContextSplitting)
             {
-                if (value == useDbContextSplitting)
-                {
-                    return;
-                }
-
-                useDbContextSplitting = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useDbContextSplitting = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseHandlebars
+    {
+        get
+        {
+            return useHandlebars;
         }
 
-        public bool UseHandlebars
+        set
         {
-            get => useHandlebars;
-            set
+            if (value == useHandlebars)
             {
-                if (value == useHandlebars)
-                {
-                    return;
-                }
-
-                useHandlebars = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useHandlebars = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int SelectedHandlebarsLanguage
+    {
+        get
+        {
+            return selectedHandlebarsLanguage;
         }
 
-        public int SelectedHandlebarsLanguage
+        set
         {
-            get => selectedHandlebarsLanguage;
-            set
+            if (value == selectedHandlebarsLanguage)
             {
-                if (value == selectedHandlebarsLanguage)
-                {
-                    return;
-                }
-
-                selectedHandlebarsLanguage = value;
-                OnPropertyChanged();
+                return;
             }
+
+            selectedHandlebarsLanguage = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IncludeConnectionString
+    {
+        get
+        {
+            return includeConnectionString;
         }
 
-        public bool IncludeConnectionString
+        set
         {
-            get => includeConnectionString;
-            set
+            if (value == includeConnectionString)
             {
-                if (value == includeConnectionString)
-                {
-                    return;
-                }
-
-                includeConnectionString = value;
-                OnPropertyChanged();
+                return;
             }
+
+            includeConnectionString = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int SelectedToBeGenerated
+    {
+        get
+        {
+            return selectedToBeGenerated;
         }
 
-        public int SelectedToBeGenerated
+        set
         {
-            get => selectedToBeGenerated;
-            set
+            if (value == selectedToBeGenerated)
             {
-                if (value == selectedToBeGenerated)
-                {
-                    return;
-                }
-
-                selectedToBeGenerated = value;
-                OnPropertyChanged();
+                return;
             }
+
+            selectedToBeGenerated = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool InstallNuGetPackage
+    {
+        get
+        {
+            return installNuGetPackage;
         }
 
-        public bool InstallNuGetPackage
+        set
         {
-            get => installNuGetPackage;
-            set
+            if (value == installNuGetPackage)
             {
-                if (value == installNuGetPackage)
-                {
-                    return;
-                }
-
-                installNuGetPackage = value;
-                OnPropertyChanged();
+                return;
             }
+
+            installNuGetPackage = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string ProjectName
+    {
+        get
+        {
+            return projectName;
         }
 
-        public string ProjectName
+        set
         {
-            get => projectName;
-            set
+            if (value == projectName)
             {
-                if (value == projectName)
-                {
-                    return;
-                }
-
-                projectName = value;
-                OnPropertyChanged();
+                return;
             }
+
+            projectName = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string DacpacPath
+    {
+        get
+        {
+            return dacpacPath;
         }
 
-        public string DacpacPath
+        set
         {
-            get => dacpacPath;
-            set
+            if (value == dacpacPath)
             {
-                if (value == dacpacPath)
-                {
-                    return;
-                }
-
-                dacpacPath = value;
-                OnPropertyChanged();
+                return;
             }
+
+            dacpacPath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool MapSpatialTypes
+    {
+        get
+        {
+            return mapSpatialTypes;
         }
 
-        public bool MapSpatialTypes
+        set
         {
-            get => mapSpatialTypes;
-            set
+            if (value == mapSpatialTypes)
             {
-                if (value == mapSpatialTypes)
-                {
-                    return;
-                }
-
-                mapSpatialTypes = value;
-                OnPropertyChanged();
+                return;
             }
+
+            mapSpatialTypes = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool MapHierarchyId
+    {
+        get
+        {
+            return mapHierarchyId;
         }
 
-        public bool MapHierarchyId
+        set
         {
-            get => mapHierarchyId;
-            set
+            if (value == mapHierarchyId)
             {
-                if (value == mapHierarchyId)
-                {
-                    return;
-                }
-
-                mapHierarchyId = value;
-                OnPropertyChanged();
+                return;
             }
+
+            mapHierarchyId = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool MapNodaTimeTypes
+    {
+        get
+        {
+            return mapNodaTimeTypes;
         }
 
-        public bool MapNodaTimeTypes
+        set
         {
-            get => mapNodaTimeTypes;
-            set
+            if (value == mapNodaTimeTypes)
             {
-                if (value == mapNodaTimeTypes)
-                {
-                    return;
-                }
-
-                mapNodaTimeTypes = value;
-                OnPropertyChanged();
+                return;
             }
+
+            mapNodaTimeTypes = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool MapPgvectorTypes
+    {
+        get
+        {
+            return mapPgvectorTypes;
         }
 
-        public bool UseEf6Pluralizer
+        set
         {
-            get => useEf6Pluralizer;
-            set
+            if (value == mapPgvectorTypes)
             {
-                if (value == useEf6Pluralizer)
-                {
-                    return;
-                }
-
-                useEf6Pluralizer = value;
-                OnPropertyChanged();
+                return;
             }
+
+            mapPgvectorTypes = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseEf6Pluralizer
+    {
+        get
+        {
+            return useEf6Pluralizer;
         }
 
-        public bool UseBoolPropertiesWithoutDefaultSql
+        set
         {
-            get => useBoolPropertiesWithoutDefaultSql;
-            set
+            if (value == useEf6Pluralizer)
             {
-                if (value == useBoolPropertiesWithoutDefaultSql)
-                {
-                    return;
-                }
-
-                useBoolPropertiesWithoutDefaultSql = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useEf6Pluralizer = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseBoolPropertiesWithoutDefaultSql
+    {
+        get
+        {
+            return useBoolPropertiesWithoutDefaultSql;
         }
 
-        public bool UseNullableReferences
+        set
         {
-            get => useNullableReferences;
-            set
+            if (value == useBoolPropertiesWithoutDefaultSql)
             {
-                if (value == useNullableReferences)
-                {
-                    return;
-                }
-
-                useNullableReferences = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useBoolPropertiesWithoutDefaultSql = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseNullableReferences
+    {
+        get
+        {
+            return useNullableReferences;
         }
 
-        public bool UseNoObjectFilter
+        set
         {
-            get => useNoObjectFilter;
-            set
+            if (value == useNullableReferences)
             {
-                if (value == useNoObjectFilter)
-                {
-                    return;
-                }
-
-                useNoObjectFilter = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useNullableReferences = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseNoObjectFilter
+    {
+        get
+        {
+            return useNoObjectFilter;
         }
 
-        public bool UseNoDefaultConstructor
+        set
         {
-            get => useNoDefaultConstructor;
-            set
+            if (value == useNoObjectFilter)
             {
-                if (value == useNoDefaultConstructor)
-                {
-                    return;
-                }
-
-                useNoDefaultConstructor = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useNoObjectFilter = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseNoDefaultConstructor
+    {
+        get
+        {
+            return useNoDefaultConstructor;
         }
 
-        public bool UseNoNavigations
+        set
         {
-            get => useNoNavigations;
-            set
+            if (value == useNoDefaultConstructor)
             {
-                if (value == useNoNavigations)
-                {
-                    return;
-                }
-
-                useNoNavigations = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useNoDefaultConstructor = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseNoNavigations
+    {
+        get
+        {
+            return useNoNavigations;
         }
 
-        public bool UseManyToManyEntity
+        set
         {
-            get => useManyToManyEntity;
-            set
+            if (value == useNoNavigations)
             {
-                if (value == useManyToManyEntity)
-                {
-                    return;
-                }
-
-                useManyToManyEntity = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useNoNavigations = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseManyToManyEntity
+    {
+        get
+        {
+            return useManyToManyEntity;
         }
 
-        public bool UseDateOnlyTimeOnly
+        set
         {
-            get => useDateOnlyTimeOnly;
-            set
+            if (value == useManyToManyEntity)
             {
-                if (value == useDateOnlyTimeOnly)
-                {
-                    return;
-                }
-
-                useDateOnlyTimeOnly = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useManyToManyEntity = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool UseDateOnlyTimeOnly
+    {
+        get
+        {
+            return useDateOnlyTimeOnly;
         }
 
-        public string T4TemplatePath
+        set
         {
-            get => t4Templatepath;
-            set
+            if (value == useDateOnlyTimeOnly)
             {
-                if (value == t4Templatepath)
-                {
-                    return;
-                }
-
-                t4Templatepath = value;
-                OnPropertyChanged();
+                return;
             }
+
+            useDateOnlyTimeOnly = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string T4TemplatePath
+    {
+        get
+        {
+            return t4Templatepath;
         }
 
-        [NotifyPropertyChangedInvocator]
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        set
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (value == t4Templatepath)
+            {
+                return;
+            }
+
+            t4Templatepath = value;
+            OnPropertyChanged();
         }
+    }
+
+    [NotifyPropertyChangedInvocator]
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

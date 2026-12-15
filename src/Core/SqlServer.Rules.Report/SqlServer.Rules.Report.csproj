@@ -3,13 +3,14 @@
     <TargetFramework>net8.0</TargetFramework>
     <OutputType>Library</OutputType>
     <NeutralLanguage>en-US</NeutralLanguage>
+    <LangVersion>14.0</LangVersion>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Resources\RulesTransform.xslt" />
   </ItemGroup>	
   <ItemGroup>
-    <PackageReference Include="ErikEJ.DacFX.SqlServer.Rules" Version="5.1.4" />
+    <PackageReference Include="ErikEJ.DacFX.SqlServer.Rules" Version="5.1.5" />
     <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.5.96" />
-    <PackageReference Include="System.ComponentModel.Composition" Version="9.0.21" />    
+    <PackageReference Include="System.ComponentModel.Composition" Version="9.0.23" />
   </ItemGroup>
 </Project>

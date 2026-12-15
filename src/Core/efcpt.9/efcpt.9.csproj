@@ -1,5 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- efcpt-cli fork: upstream dropped EF Core 8 and 9 (Nov 2026). This project builds the shared code in the
+       efcpt.10 folder for EF Core 9, with its own packages. See UPSTREAM.md. -->
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
@@ -29,20 +32,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\efcpt.8\Extensions\*.cs">
-      <Link>Extensions\%(Filename)%(Extension)</Link>
-    </Compile>
-    <Compile Include="..\efcpt.8\HostedServices\*.cs">
-      <Link>HostedServices\%(Filename)%(Extension)</Link>
-    </Compile>
-    <Compile Include="..\efcpt.8\Options\*.cs">
-      <Link>Options\%(Filename)%(Extension)</Link>
-    </Compile>
-    <Compile Include="..\efcpt.8\Services\*.cs">
-      <Link>Services\%(Filename)%(Extension)</Link>
-    </Compile>
-    <Compile Include="..\efcpt.8\Constants.cs" Link="Constants.cs" />
-    <Compile Include="..\efcpt.8\Program.cs" Link="Program.cs" />
+    <Compile Include="..\efcpt.10\**\*.cs" Exclude="..\efcpt.10\bin\**;..\efcpt.10\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,10 +42,10 @@
     <Content Include="..\..\GUI\lib\T4_900_Split.zip" Link="T4_900_Split.zip">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\efcpt.8\efcpt-readme.md" Link="efcpt-readme.md">
+    <Content Include="..\efcpt.10\efcpt-readme.md" Link="efcpt-readme.md">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Include="..\efcpt.8\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
+    <None Include="..\efcpt.10\readme.md" Link="readme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>

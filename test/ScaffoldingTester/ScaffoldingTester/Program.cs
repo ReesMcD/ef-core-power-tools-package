@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ScaffoldingTester.Models;
 using System;
+using Microsoft.EntityFrameworkCore;
+using ScaffoldingTester.Models;
 
 namespace ScaffoldingTester
 {

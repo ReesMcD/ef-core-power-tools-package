@@ -24,90 +24,90 @@
 > - Run it on a branch: generating overwrites the output folder.
 > - **After new changes are merged here,** run `efcpt --update`: it installs the latest release. See [Updating efcpt-cli](packages/efcpt-cli/README.md#updating-efcpt-cli).
 > - Installed it from a clone before? See [Coming from a clone install](packages/efcpt-cli/README.md#coming-from-a-clone-install). Installed it when it was called efcpt-ui? Run `efcpt-ui --update` once; see [Coming from efcpt-ui](packages/efcpt-cli/README.md#coming-from-efcpt-ui).
+> - **EF Core 8 and 9:** upstream dropped them in November 2026; this fork keeps them. How the fork follows upstream: [UPSTREAM.md](UPSTREAM.md).
 >
 > Everything below is the original EF Core Power Tools README.
 
 
-Reverse engineering and model visualization tools for EF Core in Visual Studio 2022 - and reverse engineering from command line.
+EF Core Power Tools helps you generate EF Core entity classes and a DbContext from an existing database or SQL Server .dacpac file. It also provides tools to visualize and inspect your DbContext model in Visual Studio.
 
-Aims to lower the bar for getting started with EF Core, by providing GUI based assistance with reverse engineering of an existing database and visualizing your DbContext model.
+[![CLI build](https://github.com/ErikEJ/EFCorePowerTools/actions/workflows/cli-tool.yml/badge.svg?branch=master)](https://github.com/ErikEJ/EFCorePowerTools/actions/workflows/cli-tool.yml?query=branch%3Amaster)
+[![CLI version including nightly builds](https://img.shields.io/nuget/vpre/ErikEJ.EFCorePowerTools.Cli?label=CLI%20%28incl.%20nightly%29)](src/Core/efcpt.10/readme.md#getting-the-latest-daily-build)
+[![Visual Studio Marketplace Rating](https://badgen.net/vs-marketplace/rating/ErikEJ.EFCorePowerTools)](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools&ssr=false#review-details)
+[![Visual Studio Marketplace Installs](https://badgen.net/vs-marketplace/i/ErikEJ.EFCorePowerTools)](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools)
+[![Follow ErikEJ on X](https://img.shields.io/badge/Follow-%40ErikEJ-black?logo=x&logoColor=white)](https://x.com/ErikEJ)
 
-[![Visual Studio Marketplace Rating](https://img.shields.io/visual-studio-marketplace/r/ErikEJ.EFCorePowerTools)](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools&ssr=false#review-details)
-[![Visual Studio Marketplace Downloads](https://img.shields.io/visual-studio-marketplace/i/ErikEJ.EFCorePowerTools)](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools&ssr=false#review-details)
-[![Twitter Follow](https://img.shields.io/twitter/follow/ErikEJ.svg?style=social&label=Follow)](https://twitter.com/ErikEJ) 
+## Get started
 
-[Quick Start and 10 minute intro video](https://github.com/ErikEJ/EFCorePowerTools/wiki/Reverse-Engineering-Quick-Start)
+Start with the **CLI (`efcpt`)** for reverse engineering across a team or in CI. It runs on Windows, Linux and macOS, so developers, coding agents, and build agents can use the same scripted workflow regardless of their editor or operating system.
 
-[Demo video - Introduction](https://youtu.be/uph-AGyOd8c)
+| Tool | Use it for | Get started |
+| --- | --- | --- |
+| **Command-line tool (`efcpt`)** | Scripted reverse engineering for local development, shared team workflows and CI on Windows, Linux and macOS. | Follow the [CLI installation and usage guide](https://www.nuget.org/packages/ErikEJ.EFCorePowerTools.Cli#readme-body-tab). |
+| **Visual Studio extension** | Model visualization and inspection in Visual Studio 2022, plus a reverse engineering wizard for those who prefer a graphical workflow. | [Install from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools). For the reverse engineering wizard, follow the [Quick Start](https://github.com/ErikEJ/EFCorePowerTools/wiki/Reverse-Engineering-Quick-Start), which includes a 10 minute video. |
 
-[Demo video - Advanced features](https://youtu.be/3-Izu_qLDqY)
+You can use both tools together: generate and regenerate your code with the CLI, then use the Visual Studio extension to [visualize and inspect the resulting DbContext model](https://github.com/ErikEJ/EFCorePowerTools/wiki/Inspect-your-DbContext-model).
 
-[EF Core Power Tools presentation](https://erikej.github.io/EFCorePowerTools/index.html)
+For the **CLI**, see its guide for runtime requirements and choosing a tool version that matches your EF Core version.
 
-[My tools and utilities for embedded database development](https://erikej.github.io/SqlCeToolbox/)
+For reverse engineering with the **Visual Studio extension**, the .NET 8.0 or .NET 10.0 runtime must be installed. You can also install the extension through the **Extensions > Manage Extensions** dialog in Visual Studio.
 
-The tool and GitHub based support is free, but I would be very grateful for a [rating or review here](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools&ssr=false#review-details), and I also appreciate [sponsorships](https://github.com/sponsors/ErikEJ)
+### Repeatable reverse engineering for teams and CI
+
+The CLI lets you keep generation choices in source control and run the same command locally and in CI. This makes changes to object selection, naming and code generation settings reviewable alongside your application code. For consistent output across developers and build agents:
+
+- Pin the CLI to an exact version and commit the generation script, `efcpt-config.json`, and any custom renaming files or T4 templates.
+- Use the same source database schema or [.dacpac input](https://www.nuget.org/packages/ErikEJ.EFCorePowerTools.Cli#using-a-dacpac-file) for each run.
+- Set explicit [line endings and character set](https://www.nuget.org/packages/ErikEJ.EFCorePowerTools.Cli#line-endings-and-character-set) so generated files use the same formatting on Windows, Linux and macOS.
 
 ## Documentation
 
-[Reverse Engineering Quick Start](https://github.com/ErikEJ/EFCorePowerTools/wiki/Reverse-Engineering-Quick-Start)
+| Task | Guide |
+| --- | --- |
+| Run and configure `efcpt`. | [CLI guide](https://www.nuget.org/packages/ErikEJ.EFCorePowerTools.Cli#readme-body-tab) |
+| Choose database objects and customize generated code, names, templates and stored procedures. | [Reverse Engineering guide](https://github.com/ErikEJ/EFCorePowerTools/wiki/Reverse-Engineering) |
+| Visualize and inspect a DbContext model in Visual Studio. | [Model graphing and scripting](https://github.com/ErikEJ/EFCorePowerTools/wiki/Inspect-your-DbContext-model) |
+| Explore the Visual Studio extension's database and database project tools. | [User guide and feature index](https://github.com/ErikEJ/EFCorePowerTools/wiki) |
+| See what changed in a release. | [Release notes](https://github.com/ErikEJ/EFCorePowerTools/wiki/Release-notes) |
 
-[User guide](https://github.com/ErikEJ/EFCorePowerTools/wiki)
+## Daily builds
 
-[Release notes](https://github.com/ErikEJ/EFCorePowerTools/wiki/Release-notes)
+- **CLI:** Follow [Getting the latest daily build](https://www.nuget.org/packages/ErikEJ.EFCorePowerTools.Cli#getting-the-latest-daily-build).
+- **Visual Studio extension:** Download from [Open VSIX Gallery](https://www.vsixgallery.com/extension/f4c4712c-ceae-4803-8e52-0e2049d5de9f). To receive daily build updates automatically, install the [VSIX Gallery extension](https://marketplace.visualstudio.com/items?itemName=MadsKristensen.VSIXGallery-nightlybuilds).
 
-## Downloads/builds
+## Videos and presentations
 
-### Requirements
+- [Introduction demo](https://youtu.be/uph-AGyOd8c)
+- [Advanced features demo](https://youtu.be/3-Izu_qLDqY)
+- [EF Core Power Tools presentation](https://erikej.github.io/EFCorePowerTools/index.html)
 
-For EF Core reverse engineering with Visual Studio, the .NET 8.0 or .NET 10.0 runtime must be installed.
+## Related projects and packages
 
-### Release
+- [EF Core Power Pack](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerPack) bundles EF Core Power Tools with database connection providers (DDEX) and other tools for Visual Studio.
+- [ErikEJ.EntityFrameworkCore.DgmlBuilder](https://www.nuget.org/packages/ErikEJ.EntityFrameworkCore.DgmlBuilder) adds `AsDgml()` to a derived DbContext to generate a model graph for the Visual Studio DGML viewer.
+- [ErikEJ.EntityFrameworkCore.SqlServer.Dacpac](https://www.nuget.org/packages/ErikEJ.EntityFrameworkCore.SqlServer.Dacpac) enables reverse engineering a SQL Server .dacpac with the EF Core tooling (`dotnet ef`).
+- [Tools and utilities for embedded database development](https://erikej.github.io/SqlCeToolbox/)
 
-Download the latest version of the Visual Studio extension from [Visual Studio MarketPlace](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools)
+## Contributing
 
-Or simply install from the Extensions dialog in Visual Studio.
+If you encounter a bug or have a feature request, please use the [Issue Tracker](https://github.com/ErikEJ/EFCorePowerTools/issues/new). The project is also open for pull requests following [standard pull request guidelines](https://github.com/dotnet/aspnetcore/blob/master/CONTRIBUTING.md).
 
-I have also published [EF Core Power Pack](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerPack) which includes some helpful DDEX providers and other useful tools as well as EF Core Power Tools.
+### Building and debugging
 
-### Daily build
+To build and debug the Visual Studio extension, run the latest version of Visual Studio as Administrator with the **Visual Studio extension development** workload installed. Make `EFCorePowerTools` the startup project, and ensure your build configuration is **Debug, AnyCPU**.
 
-You can download the daily build from [Open VSIX Gallery](https://www.vsixgallery.com/extension/f4c4712c-ceae-4803-8e52-0e2049d5de9f)
+You can smoke test changes to reverse engineering. Launch one of the `efreveng` console apps in the debugger using the name of a file in the `TestFiles` folder as a parameter.
 
-Ensure you always have the latest daily build (if you are brave) by installing [this extension](https://marketplace.visualstudio.com/items?itemName=MadsKristensen.VSIXGallery-nightlybuilds)
+In the `ScaffoldingTester` solution there are scripts to populate Northwind and Chinook databases with the required objects.
 
-### EF Core Power Tools CLI - efcpt
+## Support and sponsors
 
-If you do not use Visual Studio, but for example Visual Studio Code, a cross platform dotnet tool for reverse engineering is available, more information [in the readme file](https://github.com/ErikEJ/EFCorePowerTools/blob/master/src/Core/efcpt.8/readme.md)
-
-## Related NuGet packages
-
-[ErikEJ.EntityFrameworkCore.DgmlBuilder](https://github.com/ErikEJ/EFCorePowerTools/blob/master/src/Nupkg/ErikEJ.EntityFrameworkCore.DgmlBuilder/readme.md)
-
-Adds the AsDgml() extension method to any derived DbContext. The method will create a DGML graph of your DbContext Model, that you can then view in the Visual Studio DGML viewer
-
-[ErikEJ.EntityFrameworkCore.SqlServer.Dacpac](https://github.com/ErikEJ/EFCorePowerTools/blob/master/src/Nupkg/ErikEJ.EntityFrameworkCore.8.SqlServer.Dacpac/readme.md)
-
-Reverse engineer a SQL Server .dacpac with the EF Core tooling - `dotnet ef`
-
-## How do I contribute
-
-If you encounter a bug or have a feature request, please use the [Issue Tracker](https://github.com/ErikEJ/EFCorePowerTools/issues/new). The project is also open for pull requests following [standard pull request guidelines](https://github.com/dotnet/aspnetcore/blob/master/CONTRIBUTING.md)
-
-## Building and debugging
-
-To build and debug, run latest version of Visual Studio as Administrator with the "Visual Studio extension development workload" installed. Make EFCorePowerTools the startup project, and ensure your build configuration is Debug, AnyCPU.
-
-You can smoke test changes to reverse engineering. Launch one of the efreveng console apps in the debugger using the name of a file in the TestFiles folder as parameter.
-
-In the ScaffoldingTester solution there are scripts to populate Northwind and Chinook databases with the required objects.
-
-## Sponsors
+The tool and GitHub based support are free. A [rating or review](https://marketplace.visualstudio.com/items?itemName=ErikEJ.EFCorePowerTools&ssr=false#review-details) and [sponsorships](https://github.com/sponsors/ErikEJ) are greatly appreciated.
 
 A massive thanks to [AWS](https://github.com/aws), who sponsored EF Core Power Tools from January 2024 via the [.NET on AWS Open Source Software Fund](https://github.com/aws/dotnet-foss).
 
 <div style="display:inline">
-<img src="https://raw.githubusercontent.com/ErikEJ/EFCorePowerTools/master/img/aws-logo-small.png" width="200" height="200"/>
+<img src="https://raw.githubusercontent.com/ErikEJ/EFCorePowerTools/master/img/aws-logo-small.png" alt="AWS" width="200" height="200"/>
 </div>
 
-And a huge thanks to everyone who sponsors this project through [Github sponsors](https://github.com/sponsors/ErikEJ).
+And a huge thanks to everyone who sponsors this project through [GitHub Sponsors](https://github.com/sponsors/ErikEJ).

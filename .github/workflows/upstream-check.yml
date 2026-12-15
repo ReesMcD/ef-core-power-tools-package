@@ -1,0 +1,23 @@
+name: Upstream check
+
+# Every Monday: lists the upstream EF Core Power Tools commits since the last sync recorded in UPSTREAM.md.
+# Fails (so GitHub notifies) when any of them change the engine; the run summary lists them.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Upstream commits since the last sync
+      run: .github/scripts/upstream-status.sh --fail

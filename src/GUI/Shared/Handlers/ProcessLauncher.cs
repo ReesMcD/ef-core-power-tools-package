@@ -230,27 +230,23 @@ namespace EFCorePowerTools.Handlers
             Debug.Assert(fromDir != null, nameof(fromDir) + " != null");
             Debug.Assert(toDir != null, nameof(toDir) + " != null");
 
+            var versionInfo = await project.ContainsEfCoreDesignReferenceAsync();
+            var tool = versionInfo.Item2 switch
+            {
+                string version when version.StartsWith("10.", StringComparison.OrdinalIgnoreCase)
+                    => ("efpt100.exe.zip", RevEng.Common.CodeGenerationMode.EFCore10),
+                string version when version.StartsWith("11.", StringComparison.OrdinalIgnoreCase)
+                    => ("efpt110.exe.zip", RevEng.Common.CodeGenerationMode.EFCore11),
+                _ => throw new NotSupportedException($"EF Core {versionInfo.Item2} is not supported. Use EF Core 10 or 11."),
+            };
+
             if (Directory.Exists(toDir))
             {
                 Directory.Delete(toDir, true);
             }
 
             Directory.CreateDirectory(toDir);
-
-            var versionInfo = await project.ContainsEfCoreDesignReferenceAsync();
-
-            if (versionInfo.Item2.StartsWith("8.", StringComparison.OrdinalIgnoreCase))
-            {
-                ExtractTool(toDir, fromDir, "efpt80.exe.zip", RevEng.Common.CodeGenerationMode.EFCore8);
-            }
-            else if (versionInfo.Item2.StartsWith("9.", StringComparison.OrdinalIgnoreCase))
-            {
-                ExtractTool(toDir, fromDir, "efpt90.exe.zip", RevEng.Common.CodeGenerationMode.EFCore9);
-            }
-            else if (versionInfo.Item2.StartsWith("10.", StringComparison.OrdinalIgnoreCase))
-            {
-                ExtractTool(toDir, fromDir, "efpt100.exe.zip", RevEng.Common.CodeGenerationMode.EFCore10);
-            }
+            ExtractTool(toDir, fromDir, tool.Item1, tool.Item2);
 
             return toDir;
         }

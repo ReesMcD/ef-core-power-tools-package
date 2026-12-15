@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -6,160 +6,179 @@ using JetBrains.Annotations;
 using Microsoft.VisualStudio.Data.Services;
 using RevEng.Common;
 
-namespace EFCorePowerTools.Common.Models
+namespace EFCorePowerTools.Common.Models;
+
+/// <summary>
+/// A model holding data about a database connection.
+/// </summary>
+public class DatabaseConnectionModel : INotifyPropertyChanged
 {
+    private string connectionName;
+    private string connectionString;
+    private string filePath;
+    private DatabaseType databaseType;
+    private IVsDataConnection dataConnection;
+
+    public event PropertyChangedEventHandler PropertyChanged;
+
     /// <summary>
-    /// A model holding data about a database connection.
+    /// Gets or sets the file path to the database definition.
     /// </summary>
-    public class DatabaseConnectionModel : INotifyPropertyChanged
+    public string FilePath
     {
-        private string connectionName;
-        private string connectionString;
-        private string filePath;
-        private DatabaseType databaseType;
-        private IVsDataConnection dataConnection;
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        /// <summary>
-        /// Gets or sets the file path to the database definition.
-        /// </summary>
-        public string FilePath
+        get
         {
-            get => filePath;
-            set
-            {
-                if (value == filePath)
-                {
-                    return;
-                }
-
-                filePath = value;
-                OnPropertyChanged();
-            }
+            return filePath;
         }
 
-        public string ConnectionName
+        set
         {
-            get => connectionName;
-            set
+            if (value == filePath)
             {
-                if (value == connectionName)
-                {
-                    return;
-                }
-
-                connectionName = value;
-                OnPropertyChanged();
+                return;
             }
+
+            filePath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string ConnectionName
+    {
+        get
+        {
+            return connectionName;
         }
 
-        public string DisplayName
+        set
         {
-            get
+            if (value == connectionName)
             {
-                if (DataConnection == null)
+                return;
+            }
+
+            connectionName = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string DisplayName
+    {
+        get
+        {
+            if (DataConnection == null)
+            {
+                if (DatabaseType == DatabaseType.SQLServerDacpac)
                 {
-                    if (DatabaseType == DatabaseType.SQLServerDacpac)
+                    if (string.IsNullOrEmpty(FilePath))
                     {
-                        if (string.IsNullOrEmpty(FilePath))
-                        {
-                            return "<null>";
-                        }
-
-                        if (FilePath.EndsWith(".sqlproj", StringComparison.InvariantCultureIgnoreCase)
-                            || FilePath.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            return $"{Path.GetFileNameWithoutExtension(FilePath)} (SQL Project)";
-                        }
-
-                        if (FilePath.EndsWith(".dacpac", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            return $"{Path.GetFileNameWithoutExtension(FilePath)} (.dacpac)";
-                        }
+                        return "<null>";
                     }
 
-                    return $"{ConnectionName} ({DatabaseType})";
-                }
-
-                return ConnectionName;
-            }
-        }
-
-        public string ToolTip
-        {
-            get
-            {
-                if (DataConnection == null)
-                {
-                    if (DatabaseType == DatabaseType.SQLServerDacpac)
+                    if (FilePath.EndsWith(".sqlproj", StringComparison.InvariantCultureIgnoreCase)
+                        || FilePath.EndsWith(".csproj", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        if (string.IsNullOrEmpty(FilePath))
-                        {
-                            return "<null>";
-                        }
-                        else
-                        {
-                            return FilePath;
-                        }
+                        return $"{Path.GetFileNameWithoutExtension(FilePath)} (SQL Project)";
                     }
 
-                    return ConnectionString;
+                    if (FilePath.EndsWith(".dacpac", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        return $"{Path.GetFileNameWithoutExtension(FilePath)} (.dacpac)";
+                    }
+                }
+
+                return $"{ConnectionName} ({DatabaseType})";
+            }
+
+            return ConnectionName;
+        }
+    }
+
+    public string ToolTip
+    {
+        get
+        {
+            if (DataConnection == null)
+            {
+                if (DatabaseType == DatabaseType.SQLServerDacpac)
+                {
+                    if (string.IsNullOrEmpty(FilePath))
+                    {
+                        return "<null>";
+                    }
+                    else
+                    {
+                        return FilePath;
+                    }
                 }
 
                 return ConnectionString;
             }
+
+            return ConnectionString;
+        }
+    }
+
+    public string ConnectionString
+    {
+        get
+        {
+            return connectionString;
         }
 
-        public string ConnectionString
+        set
         {
-            get => connectionString;
-            set
+            if (value == connectionString)
             {
-                if (value == connectionString)
-                {
-                    return;
-                }
-
-                connectionString = value;
-                OnPropertyChanged();
+                return;
             }
+
+            connectionString = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public DatabaseType DatabaseType
+    {
+        get
+        {
+            return databaseType;
         }
 
-        public DatabaseType DatabaseType
+        set
         {
-            get => databaseType;
-            set
+            if (value == databaseType)
             {
-                if (value == databaseType)
-                {
-                    return;
-                }
-
-                databaseType = value;
-                OnPropertyChanged();
+                return;
             }
+
+            databaseType = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public IVsDataConnection DataConnection
+    {
+        get
+        {
+            return dataConnection;
         }
 
-        public IVsDataConnection DataConnection
+        set
         {
-            get => dataConnection;
-            set
+            if (value == dataConnection)
             {
-                if (value == dataConnection)
-                {
-                    return;
-                }
-
-                dataConnection = value;
-                OnPropertyChanged();
+                return;
             }
-        }
 
-        [NotifyPropertyChangedInvocator]
-        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            dataConnection = value;
+            OnPropertyChanged();
         }
+    }
+
+    [NotifyPropertyChangedInvocator]
+    private void OnPropertyChanged([CallerMemberName] string propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

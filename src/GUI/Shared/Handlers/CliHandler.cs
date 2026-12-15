@@ -185,7 +185,7 @@ namespace EFCorePowerTools.Handlers.ReverseEngineer
         {
             var databaseList = await vsDataHelper.GetDataConnectionsAsync(package);
 
-            databaseList = databaseList.Where(databaseList => Providers.GetDabProviders().Contains(databaseList.Value.DatabaseType))
+            databaseList = databaseList.Where(databaseList => Providers.DabProviders.Contains(databaseList.Value.DatabaseType))
                 .ToDictionary(databaseList => databaseList.Key, databaseList => databaseList.Value);
 
             var dacpacList = await SqlProjHelper.GetDacpacProjectsInActiveSolutionAsync();
@@ -212,9 +212,9 @@ namespace EFCorePowerTools.Handlers.ReverseEngineer
                 }));
             }
 
-            psd.PublishCodeGenerationMode(CodeGenerationMode.EFCore8, new List<CodeGenerationItem>
+            psd.PublishCodeGenerationMode(CodeGenerationMode.EFCore10, new List<CodeGenerationItem>
             {
-                new CodeGenerationItem { Key = (int)CodeGenerationMode.EFCore8, Value = "DAB" },
+                new CodeGenerationItem { Key = (int)CodeGenerationMode.EFCore10, Value = "DAB" },
             });
 
             if (!string.IsNullOrEmpty(userOptions.UiHint))

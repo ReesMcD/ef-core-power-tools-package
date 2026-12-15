@@ -106,7 +106,7 @@ ORDER BY ROUTINE_NAME;";
             // Nothing in the procedure, or in the procedures it calls, returns rows: it has no result set,
             // like a procedure SQL Server can describe. (efcpt-cli fork addition.)
             return returnsNoRows()
-                ? new List<List<ModuleResultElement>> { new List<ModuleResultElement>() }
+                ? new List<List<ModuleResultElement>> { new() }
                 : throw originalException ?? ex;
         }
     }

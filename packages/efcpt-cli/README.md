@@ -461,10 +461,14 @@ efcpt --config BFF/efpt.Sales.config.json --generate  # refresh
 
 ### The UI
 
-- **Objects**: tables, views, stored procedures and functions, grouped by schema. Tick what to generate, filter by name, select whole groups, expand a table or view to leave out single columns, and add or remove exclusion rules such as `*Log` (efcpt configs only).
-- **Settings**: the config's options (names, file layout, code generation, type mappings, uncountable words). Options you don't change stay out of the file and keep the engine's defaults. Irregular words and plural/singular rules are edited in the file.
-- **Generate**: saves and runs the engine, showing the generated files, warnings and errors.
+Three panes, with the config, the connection, **Save** and **Save & Generate** along the top:
+
+- **Left, the objects**: tables, views, stored procedures and functions, grouped by schema. Tick what to generate, filter by name (press `/`), or tick whole groups. Click a name to open it in the middle.
+- **Middle, the inspector**: a table or view's columns, where you untick the ones to leave out. Key columns always stay. On EF Core 8 and 9, SQL Server `json` columns are marked **json → string**: those versions can't map the type, so efcpt makes them strings. Click a group name (such as **Views**) for its exclusion rules, such as `*Log` (efcpt configs only). The **Settings** tab has the config's options (names, file layout, code generation, type mappings, uncountable words). Options you don't change stay out of the file and keep the engine's defaults. Irregular words and plural/singular rules are edited in the file.
+- **Right, the summary**: what the next run generates, warnings, and the last run's files and engine output.
 - **Connection**: if the project's user secrets hold several connection strings, the UI lets you pick one and remembers the choice in the config. If none is found, it asks for one, keeps it in memory only and never writes it to disk.
+
+Ctrl+S (Cmd+S) saves. The UI follows your system's light or dark setting.
 
 The UI runs on `127.0.0.1` only, behind a one-time token in the URL it prints. It stops when you close the tab or press Ctrl+C. Use `--no-open` to not open a browser and `--port` to choose the port.
 
@@ -580,6 +584,7 @@ npm run build
 npm link            # efcpt now runs this clone; npm install --global <release> goes back to releases
 npm test            # unit tests (fake engine)
 npm run build && npm run test:ui   # browser tests of the web UI (Playwright)
+npm run dev:web     # rebuild the web UI on change (efcpt serves dist/web)
 npm run lint && npm run format:check && npm run typecheck
 npm run sync-schema # after changing samples/efcpt-config.schema.json
 npm run update      # what efcpt --update runs in a clone (scripts/update.mjs, tested in test/update.test.ts)
@@ -591,6 +596,8 @@ EFCPT_CLI_E2E_ENGINE=<path to efcpt.10.dll> EFCPT_CLI_E2E_BUILD=1 \
 ```
 
 Requires Node 22 or newer.
+
+The web UI (`web/`) is React with [shadcn/ui](https://ui.shadcn.com) components on [UI SDK](https://ui-sdk.dev) (`components.json`: base `ui-sdk`, style `nova`) and Tailwind CSS 4. The components live in `web/src/components/ui`; add more with `npx shadcn@latest add <name>`.
 
 ### Releases
 

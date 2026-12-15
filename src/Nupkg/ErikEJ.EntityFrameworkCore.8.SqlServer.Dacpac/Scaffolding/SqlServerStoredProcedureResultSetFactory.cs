@@ -49,6 +49,62 @@ namespace ErikEJ.EntityFrameworkCore.SqlServer.Scaffolding
         }
 
         /// <summary>
+        /// Whether a stored procedure definition clearly sends no rows to the client: no <c>SELECT</c> that returns
+        /// rows (only <c>SELECT ... INTO</c>, variable assignments and cursor queries), no <c>OUTPUT</c> clause without
+        /// <c>INTO</c>, no <c>FETCH</c> without <c>INTO</c>, and every procedure it calls with <c>EXEC</c> returns no rows
+        /// either, checked the same way. Dynamic SQL, calls to other databases and procedures whose definition can't be
+        /// read may return rows. Used when SQL Server can't describe the procedure, for example because it or a
+        /// procedure it calls uses temp tables. (efcpt-cli fork addition.)
+        /// </summary>
+        /// <param name="definition">The Transact-SQL stored procedure definition to parse.</param>
+        /// <param name="getDefinition">Returns the definition of a procedure called with <c>EXEC</c> (schema, name), or null.</param>
+        /// <returns><see langword="true"/> only when nothing the procedure runs can return rows.</returns>
+        public static bool ReturnsNoRows(string definition, Func<string, string, string> getDefinition)
+        {
+            ArgumentNullException.ThrowIfNull(getDefinition);
+            return ReturnsNoRows(definition, getDefinition, new HashSet<string>(StringComparer.OrdinalIgnoreCase), depth: 0);
+        }
+
+        private static bool ReturnsNoRows(string definition, Func<string, string, string> getDefinition, HashSet<string> checkedProcedures, int depth)
+        {
+            if (string.IsNullOrWhiteSpace(definition) || depth > 10)
+            {
+                return false;
+            }
+
+            var parser = new TSql160Parser(false);
+            var fragment = parser.Parse(new StringReader(definition), out var errors);
+
+            if (errors.Count > 0 || fragment == null)
+            {
+                return false;
+            }
+
+            var visitor = new RowSourceVisitor();
+            fragment.Accept(visitor);
+            if (visitor.MayReturnRows)
+            {
+                return false;
+            }
+
+            foreach (var (schema, name) in visitor.CalledProcedures)
+            {
+                // Already checked (or being checked, for a procedure that calls itself)
+                if (!checkedProcedures.Add($"{schema}.{name}"))
+                {
+                    continue;
+                }
+
+                if (!ReturnsNoRows(getDefinition(schema, name), getDefinition, checkedProcedures, depth + 1))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Converts resolved <see cref="Select"/> metadata into scaffoldable result-set column definitions.
         /// </summary>
         /// <param name="selects">The resolved select projections to convert.</param>
@@ -101,6 +157,80 @@ namespace ErikEJ.EntityFrameworkCore.SqlServer.Scaffolding
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Looks for anything in a stored procedure definition that can send rows to the client.
+        /// </summary>
+        private sealed class RowSourceVisitor : TSqlFragmentVisitor
+        {
+            private readonly HashSet<SelectStatement> cursorQueries = new();
+
+            public bool MayReturnRows { get; private set; }
+
+            /// <summary>Gets the procedures called with <c>EXEC</c> (schema, name).</summary>
+            public List<(string Schema, string Name)> CalledProcedures { get; } = new();
+
+            // A parent node is visited before its children, so cursor queries are known before their SELECT is visited
+            public override void Visit(CursorDefinition node)
+            {
+                base.Visit(node);
+                if (node.Select != null)
+                {
+                    cursorQueries.Add(node.Select);
+                }
+            }
+
+            public override void Visit(SelectStatement node)
+            {
+                base.Visit(node);
+                if (node.Into != null || cursorQueries.Contains(node))
+                {
+                    return;
+                }
+
+                var assignsVariablesOnly = node.QueryExpression is QuerySpecification specification
+                    && specification.SelectElements.Count > 0
+                    && specification.SelectElements.All(element => element is SelectSetVariable);
+                if (!assignsVariablesOnly)
+                {
+                    MayReturnRows = true;
+                }
+            }
+
+            // OUTPUT ... INTO is an OutputIntoClause, which returns nothing
+            public override void Visit(OutputClause node)
+            {
+                base.Visit(node);
+                MayReturnRows = true;
+            }
+
+            public override void Visit(FetchCursorStatement node)
+            {
+                base.Visit(node);
+                if (node.IntoVariables == null || node.IntoVariables.Count == 0)
+                {
+                    MayReturnRows = true;
+                }
+            }
+
+            // EXEC of a named procedure in this database is followed; dynamic SQL or anything else may return rows
+            public override void Visit(ExecuteStatement node)
+            {
+                base.Visit(node);
+                var procedure = (node.ExecuteSpecification?.ExecutableEntity as ExecutableProcedureReference)?.ProcedureReference;
+                var name = procedure?.ProcedureReference?.Name;
+                if (procedure?.ProcedureVariable != null
+                    || name?.BaseIdentifier == null
+                    || name.ServerIdentifier != null
+                    || name.DatabaseIdentifier != null)
+                {
+                    MayReturnRows = true;
+                    return;
+                }
+
+                CalledProcedures.Add((name.SchemaIdentifier?.Value ?? "dbo", name.BaseIdentifier.Value));
+            }
         }
 
         /// <summary>
@@ -260,7 +390,14 @@ namespace ErikEJ.EntityFrameworkCore.SqlServer.Scaffolding
             {
                 base.Visit(node);
 
-                if (node.QueryExpression is QuerySpecification querySpecification)
+                // SELECT ... INTO and variable assignments return no rows (efcpt-cli fork fix)
+                if (node.Into != null)
+                {
+                    return;
+                }
+
+                if (node.QueryExpression is QuerySpecification querySpecification
+                    && !querySpecification.SelectElements.All(element => element is SelectSetVariable))
                 {
                     Selects.Add(querySpecification);
                 }

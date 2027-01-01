@@ -21,7 +21,9 @@ export async function findVsConfigFiles(root: string): Promise<string[]> {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!skippedDirectories.has(entry.name.toLowerCase())) await walk(full);
+        const name = entry.name.toLowerCase();
+        // Folders starting with a dot (.claude, .github, ...) hold tools and other checkouts, not the project's configs
+        if (!skippedDirectories.has(name) && !name.startsWith('.')) await walk(full);
       } else if (entry.isFile() && isVsConfigFileName(entry.name)) {
         found.push(full);
       }

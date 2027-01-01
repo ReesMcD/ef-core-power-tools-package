@@ -303,7 +303,7 @@ export function App() {
       </header>
 
       {needsConfig || needsConnection ? (
-        <main className="flex flex-1 flex-col items-center gap-4 overflow-y-auto p-6 md:pt-16">
+        <main className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto p-6 md:pt-16">
           {warnings.length > 0 && (
             <div className="w-full max-w-xl">
               <Warnings warnings={warnings} />

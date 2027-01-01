@@ -127,6 +127,9 @@ export class UiController {
       const relative = path.relative(this.rootDir, session.configPath);
       if (!configs.includes(relative) && !relative.startsWith('..')) configs.push(relative);
     }
+    const hiddenConfigs = (await findConfigFiles(this.rootDir, { includeHidden: true }))
+      .map((f) => path.relative(this.rootDir, f))
+      .filter((f) => !configs.includes(f));
     const connectionChoices =
       session && !session.connection
         ? await userSecretConnectionKeys({
@@ -142,6 +145,7 @@ export class UiController {
       configPath: session?.configPath,
       configExists: Boolean(session?.config),
       configs: configs.sort(),
+      hiddenConfigs,
       configKind: session?.config?.kind,
       project: session && {
         path: session.project.projectPath,

@@ -272,6 +272,8 @@ efcpt --config BFF/efpt.Sales.config.json --list
 efcpt --config BFF/efpt.Sales.config.json
 ```
 
+Configs in folders whose name starts with a dot, such as `.claude/worktrees/...` or `.github`, are left out when efcpt looks for configs: they are usually other checkouts of the project or tool folders. Name one with `--config` to use it anyway, or tick **Show configs in hidden folders** in the UI.
+
 An efpt config generates the same code as the Visual Studio extension, with the same line endings as your existing files. `git status` shows only what really changed.
 
 ### 6. Refresh without the UI
@@ -299,7 +301,7 @@ funcsave efcpt-refresh
 # zsh (for bash, use ~/.bashrc and exec bash)
 cat >> ~/.zshrc <<'EOF'
 efcpt-refresh() {
-  find . \( -name 'efpt*.config.json' -o -name 'efcpt-config*.json' \) -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*/node_modules/*' | sort |
+  find . \( -name 'efpt*.config.json' -o -name 'efcpt-config*.json' \) -not -path '*/.*/*' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*/node_modules/*' | sort |
     while read -r c; do echo "== $c"; efcpt --config "$c" --generate < /dev/null || return 1; done
 }
 EOF
@@ -311,7 +313,7 @@ exec zsh
 if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Force $PROFILE | Out-Null }
 Add-Content $PROFILE @'
 function efcpt-refresh {
-  foreach ($c in Get-ChildItem -Recurse -Include 'efpt*.config.json', 'efcpt-config*.json' | Where-Object FullName -notmatch '\\(bin|obj|node_modules)\\') {
+  foreach ($c in Get-ChildItem -Recurse -Include 'efpt*.config.json', 'efcpt-config*.json' | Where-Object FullName -notmatch '\\(bin|obj|node_modules|\.[^\\]+)\\') {
     Write-Host "== $($c.FullName)"
     efcpt --config $c.FullName --generate
     if ($LASTEXITCODE -ne 0) { return }
@@ -460,6 +462,8 @@ efcpt --config BFF/efpt.Sales.config.json --generate  # refresh
 **Leaving Visual Studio for good?** `efcpt --import-vs efpt.config.json` still converts an efpt config to an `efcpt-config.json`, which has every option. Delete the efpt file afterwards, so there is only one.
 
 ### The UI
+
+If the project has several configs, the UI first asks which one to work on. Type to filter the list (Enter opens the only match). Configs in dot folders such as `.claude` are hidden until you tick **Show configs in hidden folders**.
 
 Three panes, with the config, the connection, **Save** and **Save & Generate** along the top:
 

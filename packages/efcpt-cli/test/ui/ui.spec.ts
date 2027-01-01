@@ -195,6 +195,50 @@ test('lets you pick one of several configs, or create a new one', async ({ page 
   expect(created.names).toEqual({ 'dbcontext-name': 'SampleContext', 'root-namespace': 'Sample.Shop' });
 });
 
+test('hides configs in dot folders, filters and scrolls a long list', async ({ page }) => {
+  const ui = await startUi({
+    setup: async (dir) => {
+      for (let i = 1; i <= 30; i++) {
+        await mkdir(path.join(dir, `Area${i}`, 'Data'), { recursive: true });
+        await writeFile(path.join(dir, `Area${i}`, 'Data', `efpt.Area${i}Context.config.json`), '{}');
+      }
+      for (const tree of ['one', 'two']) {
+        const folder = path.join(dir, '.claude', 'worktrees', tree, 'Data');
+        await mkdir(folder, { recursive: true });
+        await writeFile(path.join(folder, 'efpt.config.json'), '{}');
+      }
+    },
+  });
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.goto(ui.url);
+
+  await expect(page.getByRole('heading', { name: 'Choose a config' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /\.claude/ })).toHaveCount(0);
+  await expect(page.getByLabel('Config file')).toHaveCount(0);
+
+  // The last one can be scrolled to, and the create form below the list stays reachable
+  const last = page.getByRole('button', {
+    name: path.join('Area9', 'Data', 'efpt.Area9Context.config.json'),
+  });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  await page.getByLabel(/Create a new config/).scrollIntoViewIfNeeded();
+  await expect(page.getByLabel(/Create a new config/)).toBeInViewport();
+
+  await page.getByRole('checkbox', { name: /Show 2 configs in hidden folders/ }).click();
+  await expect(page.getByRole('button', { name: /\.claude/ })).toHaveCount(2);
+
+  await page.getByLabel('Filter configs').fill('area17');
+  await expect(page.getByRole('button', { name: /efpt\.Area17Context/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /efpt\.Area1Context/ })).toHaveCount(0);
+  await page.getByLabel('Filter configs').press('Enter');
+  await expect(page.getByLabel('Config file')).toHaveValue(
+    path.join('Area17', 'Data', 'efpt.Area17Context.config.json'),
+  );
+  // The header's list leaves the hidden ones out too
+  await expect(page.getByLabel('Config file').locator('option', { hasText: '.claude' })).toHaveCount(0);
+});
+
 test('edits a Visual Studio extension config in place', async ({ page }) => {
   const ui = await startUi({
     setup: async (dir) => {

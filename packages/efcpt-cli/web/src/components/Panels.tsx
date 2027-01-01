@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { DatabaseIcon, EyeIcon, EyeOffIcon, FileJsonIcon, KeyRoundIcon } from 'lucide-react';
+import { DatabaseIcon, EyeIcon, EyeOffIcon, FileJsonIcon, KeyRoundIcon, SearchIcon } from 'lucide-react';
 import type { SessionInfo } from '../../../src/server/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -43,7 +44,7 @@ export function ConnectionPanel(props: {
   const [show, setShow] = useState(false);
 
   return (
-    <Card className="w-full max-w-xl">
+    <Card className="w-full max-w-xl shrink-0">
       <CardHeader>
         <h2 className="flex items-center gap-2 text-base leading-snug font-medium">
           <DatabaseIcon className="size-4" aria-hidden />
@@ -163,6 +164,151 @@ export function ConnectionPanel(props: {
   );
 }
 
+const showHiddenKey = 'efcpt.showHiddenConfigs';
+
+function readShowHidden(): boolean {
+  try {
+    return window.localStorage.getItem(showHiddenKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeShowHidden(value: boolean) {
+  try {
+    window.localStorage.setItem(showHiddenKey, value ? '1' : '0');
+  } catch {
+    // Private windows can refuse storage; the choice then lasts for this page only
+  }
+}
+
+function splitPath(config: string): { folder: string; file: string } {
+  const normalized = config.replace(/\\/g, '/');
+  const slash = normalized.lastIndexOf('/');
+  return slash < 0
+    ? { folder: '', file: normalized }
+    : { folder: normalized.slice(0, slash), file: normalized.slice(slash + 1) };
+}
+
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+
+/** The configs to choose from, grouped by folder, with a filter and the hidden-folder toggle. */
+function ConfigList(props: { session: SessionInfo; busy: boolean; onSelect(path: string): void }) {
+  const [query, setQuery] = useState('');
+  const [showHidden, setShowHidden] = useState(readShowHidden);
+  const hidden = props.session.hiddenConfigs ?? [];
+  // Configs at the top of the project first, those in hidden folders last, then by folder, with numbers in order (Area2 before Area10)
+  const all = (showHidden ? [...props.session.configs, ...hidden] : [...props.session.configs]).sort(
+    (a, b) => {
+      const pa = splitPath(a);
+      const pb = splitPath(b);
+      if (!pa.folder !== !pb.folder) return pa.folder ? 1 : -1;
+      const ha = hidden.includes(a);
+      if (ha !== hidden.includes(b)) return ha ? 1 : -1;
+      return byName(pa.folder, pb.folder) || byName(pa.file, pb.file);
+    },
+  );
+  const q = query.trim().toLowerCase();
+  const shown = q ? all.filter((c) => c.toLowerCase().replace(/\\/g, '/').includes(q)) : all;
+
+  const groups = new Map<string, string[]>();
+  for (const config of shown) {
+    const { folder } = splitPath(config);
+    groups.set(folder, [...(groups.get(folder) ?? []), config]);
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {all.length > 5 && (
+        <InputGroup>
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            autoFocus
+            placeholder="Filter configs"
+            aria-label="Filter configs"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && shown.length === 1) props.onSelect(shown[0]!);
+              if (e.key === 'Escape') setQuery('');
+            }}
+          />
+          <InputGroupAddon align="inline-end" className="text-muted-foreground text-xs tabular-nums">
+            {shown.length}/{all.length}
+          </InputGroupAddon>
+        </InputGroup>
+      )}
+      {shown.length > 0 ? (
+        <div className="max-h-[min(55dvh,28rem)] overflow-y-auto overscroll-contain rounded-lg border">
+          {[...groups].map(([folder, configs]) => (
+            <section key={folder || '.'}>
+              {(groups.size > 1 || folder) && (
+                <h3
+                  className="bg-muted/95 text-muted-foreground sticky top-0 truncate border-b px-3 py-1 font-mono text-[11px] backdrop-blur"
+                  title={folder || 'project folder'}
+                >
+                  {folder || 'project folder'}
+                </h3>
+              )}
+              <ul>
+                {configs.map((config) => {
+                  const { file } = splitPath(config);
+                  return (
+                    <li key={config} className="border-b last:border-b-0">
+                      <button
+                        type="button"
+                        aria-label={config}
+                        title={config}
+                        disabled={props.busy}
+                        onClick={() => props.onSelect(config)}
+                        className="hover:bg-muted focus-visible:bg-muted flex w-full items-center gap-2 px-3 py-2 text-left outline-none disabled:opacity-50"
+                      >
+                        <FileJsonIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{file}</span>
+                        {/^efpt\./i.test(file) && (
+                          <span className="text-muted-foreground shrink-0 text-[11px]">Visual Studio</span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground rounded-lg border px-3 py-6 text-center text-[13px]">
+          No config matches &ldquo;{query}&rdquo;.
+        </p>
+      )}
+      {hidden.length > 0 && (
+        <label className="text-muted-foreground flex items-center gap-2 text-[13px]">
+          <Checkbox
+            checked={showHidden}
+            onCheckedChange={(checked) => {
+              setShowHidden(checked === true);
+              writeShowHidden(checked === true);
+            }}
+          />
+          <span>
+            Show {hidden.length} {hidden.length === 1 ? 'config' : 'configs'} in hidden folders (like{' '}
+            <code className="font-mono text-xs">{hiddenRoot(hidden)}</code>)
+          </span>
+        </label>
+      )}
+    </div>
+  );
+}
+
+/** The first folder of the hidden configs, such as .claude, for the toggle's label. */
+function hiddenRoot(hidden: string[]): string {
+  const part = hidden[0]!.split(/[\\/]/).find((p) => p.startsWith('.'));
+  return part ?? '.folders';
+}
+
 export function ConfigPicker(props: {
   session: SessionInfo;
   busy: boolean;
@@ -170,35 +316,20 @@ export function ConfigPicker(props: {
   onSelect(path: string): void;
   onCancel?: () => void;
 }) {
-  const [newPath, setNewPath] = useState(props.session.configs.length ? '' : 'efcpt-config.json');
+  const hasConfigs = props.session.configs.length + (props.session.hiddenConfigs?.length ?? 0) > 0;
+  const [newPath, setNewPath] = useState(hasConfigs ? '' : 'efcpt-config.json');
   return (
-    <Card className="w-full max-w-xl">
+    <Card className="w-full max-w-2xl shrink-0">
       <CardHeader>
         <h2 className="text-base leading-snug font-medium">Choose a config</h2>
         <CardDescription className="text-pretty">
-          {props.session.configs.length > 0
+          {hasConfigs
             ? 'Pick the config to work on. A Visual Studio extension config (efpt.*.config.json) is used as it is, so the extension and efcpt share it.'
             : 'No efcpt config was found in this project yet.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        {props.session.configs.length > 0 && (
-          <ul className="flex flex-col gap-1">
-            {props.session.configs.map((config) => (
-              <li key={config}>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start font-mono text-[13px]"
-                  disabled={props.busy}
-                  onClick={() => props.onSelect(config)}
-                >
-                  <FileJsonIcon data-icon="inline-start" />
-                  {config}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {hasConfigs && <ConfigList session={props.session} busy={props.busy} onSelect={props.onSelect} />}
         <form
           className="flex flex-col gap-2"
           onSubmit={(e) => {

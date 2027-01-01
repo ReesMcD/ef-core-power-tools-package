@@ -44,6 +44,24 @@ describe('config discovery', () => {
     const found = (await findConfigFiles(root)).map((f) => path.relative(root, f).split(path.sep).join('/'));
     expect(found).toEqual(['Data/Billing/billing.efcpt.json', 'Data/Sales/efcpt-config.json']);
   });
+
+  it('skips folders starting with a dot unless asked for them', async () => {
+    const root = await tempDir();
+    for (const dir of ['Data', '.claude/worktrees/other/Data', '.github']) {
+      await mkdir(path.join(root, dir), { recursive: true });
+    }
+    await writeFile(path.join(root, 'Data/efpt.config.json'), '{}');
+    await writeFile(path.join(root, '.claude/worktrees/other/Data/efpt.config.json'), '{}');
+    await writeFile(path.join(root, '.github/efcpt-config.json'), '{}');
+    const relative = (files: string[]) => files.map((f) => path.relative(root, f).split(path.sep).join('/'));
+
+    expect(relative(await findConfigFiles(root))).toEqual(['Data/efpt.config.json']);
+    expect(relative(await findConfigFiles(root, { includeHidden: true }))).toEqual([
+      '.claude/worktrees/other/Data/efpt.config.json',
+      '.github/efcpt-config.json',
+      'Data/efpt.config.json',
+    ]);
+  });
 });
 
 describe('config io', () => {

@@ -23,6 +23,11 @@ export interface SessionInfo {
   /** Config files found in the project, relative to the project folder. */
   configs: string[];
   /**
+   * Config files in folders whose name starts with a dot (such as .claude/worktrees), which are left out of
+   * `configs` and of picking a config automatically. The UI can show them on request.
+   */
+  hiddenConfigs: string[];
+  /**
    * 'vs' when the config is a Visual Studio extension efpt.*.config.json, edited in place. It can't hold every
    * efcpt option (see vsSettingKeys in config/vs-options.ts).
    */

@@ -15,8 +15,14 @@ export function isConfigFileName(fileName: string): boolean {
   return name === 'efcpt-config.json' || name.startsWith('efcpt-config.') || name.endsWith('.efcpt.json');
 }
 
-/** Finds config files below a folder, skipping build output and dependency folders. Paths are sorted. */
-export async function findConfigFiles(root: string): Promise<string[]> {
+/**
+ * Finds config files below a folder, skipping build output and dependency folders, and folders whose name starts
+ * with a dot unless `includeHidden` is set. Paths are sorted.
+ */
+export async function findConfigFiles(
+  root: string,
+  options: { includeHidden?: boolean } = {},
+): Promise<string[]> {
   const found: string[] = [];
 
   async function walk(dir: string): Promise<void> {
@@ -24,7 +30,9 @@ export async function findConfigFiles(root: string): Promise<string[]> {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!skippedDirectories.has(entry.name.toLowerCase())) await walk(full);
+        const name = entry.name.toLowerCase();
+        if (skippedDirectories.has(name) || (name.startsWith('.') && !options.includeHidden)) continue;
+        await walk(full);
       } else if (entry.isFile() && isConfigFileName(entry.name)) {
         found.push(full);
       }
